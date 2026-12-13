@@ -4,16 +4,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>9 LIVES — ZOMBIE DUET</title>
+<title>9 LIVES — ZOMBIE DUEL</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#0a0b1a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#app{position:relative;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 25%,#1b1f44,#080915 78%)}
+#app{position:relative;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 25%,#2b1338,#080915 78%)}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;z-index:10}
 .screen.active{display:flex}
 .card{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.5);color:#fda4af;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
 h1{font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:900;letter-spacing:-.5px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
 .accent{color:#fbbf24}
 .sub{font-size:clamp(15px,4.2vw,18px);color:#cbd5e1;line-height:1.35;max-width:340px;font-weight:600}
@@ -22,13 +22,13 @@ button{font-family:inherit;border:none;cursor:pointer;touch-action:manipulation;
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn-big{width:100%;padding:18px 20px;border-radius:18px;font-size:20px;font-weight:900;letter-spacing:.6px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.btn-primary{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.btn-primary{background:linear-gradient(135deg,#e11d48,#f97316)}
 .btn-secondary{background:linear-gradient(135deg,#7c3aed,#ec4899)}
-.btn-start{background:linear-gradient(135deg,#16a34a,#22c55e);font-size:22px;padding:20px}
-.btn-ghost{background:rgba(255,255,255,.1);color:#e2e8f0;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700;border:1px solid rgba(255,255,255,.16)}
+.btn-start{background:linear-gradient(135deg,#dc2626,#f59e0b);font-size:22px;padding:20px}
+.btn-ghost{background:rgba(255,255,255,.1);color:#e2e8f0;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:700;border:1px solid rgba(255,255,255,.16)}
 .steps{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#cbd5e1;font-weight:600}
 .steps b{color:#fbbf24}
-.code-box{font-size:clamp(44px,13vw,60px);font-weight:900;letter-spacing:10px;padding:14px 20px 14px 30px;border-radius:20px;background:rgba(15,23,42,.85);border:2px solid #38bdf8;color:#fff;text-shadow:0 0 18px rgba(56,189,248,.5);width:100%}
+.code-box{font-size:clamp(44px,13vw,60px);font-weight:900;letter-spacing:10px;padding:14px 20px 14px 30px;border-radius:20px;background:rgba(15,23,42,.85);border:2px solid #f43f5e;color:#fff;text-shadow:0 0 18px rgba(244,63,94,.5);width:100%}
 .link-row{width:100%;display:flex;gap:8px;align-items:center}
 .link-text{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 12px;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .code-input{width:100%;font-size:38px;font-weight:900;letter-spacing:10px;text-align:center;text-transform:uppercase;padding:14px;border-radius:18px;border:2px solid #a855f7;background:rgba(15,23,42,.9);color:#fff;outline:none;user-select:text;-webkit-user-select:text}
@@ -37,7 +37,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .status.err{color:#f87171}
 .status.ok{color:#4ade80}
 .ready-box{width:100%;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.ready-pill{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;font-size:16px;font-weight:900;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#86efac}
+.ready-pill{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;font-size:16px;font-weight:900;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.45);color:#fecdd3}
 .role-banner{width:100%;padding:14px;border-radius:16px;font-size:18px;font-weight:900;background:rgba(251,191,36,.16);border:2px solid #fbbf24;color:#fef08a}
 #game-screen{padding:0;background:#070813}
 #stage-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
@@ -48,11 +48,13 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #countdown-overlay.active,#reconnect-overlay.active{display:flex}
 #cd-num{font-size:110px;font-weight:900;color:#fbbf24;text-shadow:0 0 35px rgba(251,191,36,.6);line-height:1}
 #cd-role{font-size:20px;font-weight:900;color:#fff;background:rgba(255,255,255,.1);padding:10px 18px;border-radius:14px}
-.stats-grid{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 8px}
-.stat-val{font-size:28px;font-weight:900;color:#fbbf24}
-.stat-lbl{font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
-.spinner{width:38px;height:38px;border:4px solid rgba(255,255,255,.2);border-top-color:#38bdf8;border-radius:50%;animation:spin .8s linear infinite}
+.vs-grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+.vs-card.winner{border-color:#fbbf24;background:rgba(251,191,36,.12)}
+.vs-name{font-size:14px;font-weight:900;color:#cbd5e1}
+.vs-score{font-size:30px;font-weight:900;color:#fbbf24}
+.vs-meta{font-size:12px;font-weight:700;color:#94a3b8}
+.spinner{width:38px;height:38px;border:4px solid rgba(255,255,255,.2);border-top-color:#f43f5e;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -63,17 +65,17 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- HOME / INSTRUCTIONS -->
   <section id="home-screen" class="screen active">
     <div class="card">
-      <div class="badge">🐾 Blue Team • Collaborative</div>
-      <h1>9 LIVES<br><span class="accent">ZOMBIE DUET</span></h1>
-      <p class="sub">2 players. 2 phones. Sing together, stop the zombies, protect your 9 lives!</p>
+      <div class="badge">⚔️ 1v1 • Competitive</div>
+      <h1>9 LIVES<br><span class="accent">ZOMBIE DUEL</span></h1>
+      <p class="sub">2 players. 2 phones. Out-sing your rival, survive the zombies, and win the street!</p>
       <div class="btn-stack">
-        <button id="btn-create" class="btn-big btn-primary">CREATE GAME</button>
-        <button id="btn-join-nav" class="btn-big btn-secondary">JOIN GAME</button>
+        <button id="btn-create" class="btn-big btn-primary">CREATE MATCH</button>
+        <button id="btn-join-nav" class="btn-big btn-secondary">JOIN MATCH</button>
       </div>
       <div class="steps">
-        <div><b>1.</b> One player creates, one joins with the code</div>
-        <div><b>2.</b> Tap your screen to sing</div>
-        <div><b>3.</b> Survive 3 rounds until dawn</div>
+        <div><b>1.</b> One player creates, rival joins with the code</div>
+        <div><b>2.</b> Tap to sing — 5-kill streaks send a zombie to your rival!</div>
+        <div><b>3.</b> Highest score at dawn or last cat standing wins</div>
       </div>
     </div>
   </section>
@@ -81,14 +83,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- HOST LOBBY -->
   <section id="host-screen" class="screen">
     <div class="card">
-      <div class="badge">Room Code</div>
+      <div class="badge">Match Code</div>
       <div id="host-code" class="code-box">----</div>
       <div class="link-row">
         <div id="host-link" class="link-text">Generating link...</div>
-        <button id="btn-copy" class="btn-ghost">COPY LINK</button>
+        <button id="btn-copy" class="btn-ghost">COPY</button>
+        <button id="btn-share" class="btn-ghost" style="display:none">SHARE</button>
       </div>
-      <div class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!</div>
-      <div id="host-status" class="status">Waiting for Ness to join...</div>
+      <div class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!</div>
+      <div id="host-status" class="status">Opening match...</div>
       <button id="btn-host-back" class="btn-ghost">← BACK</button>
     </div>
   </section>
@@ -96,11 +99,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- JOIN LOBBY -->
   <section id="join-screen" class="screen">
     <div class="card">
-      <div class="badge">Join Partner</div>
+      <div class="badge">Challenge Rival</div>
       <h1>ENTER CODE</h1>
       <input id="join-input" class="code-input" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="AB12">
       <button id="btn-join-go" class="btn-big btn-secondary">JOIN</button>
-      <div id="join-status" class="status">Ask Pawpaw for the 4-character code</div>
+      <div id="join-status" class="status">Type the 4-character code to auto-join</div>
       <button id="btn-join-back" class="btn-ghost">← BACK</button>
     </div>
   </section>
@@ -108,14 +111,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- READY SCREEN -->
   <section id="ready-screen" class="screen">
     <div class="card">
-      <div class="badge">Connected!</div>
+      <div class="badge">Rivals Connected!</div>
       <div class="ready-box">
         <div class="ready-pill">🐈‍⬛ PAWPAW IS READY</div>
+        <div style="font-size:13px;font-weight:900;color:#fbbf24">VS</div>
         <div class="ready-pill">🐱 NESS IS READY</div>
       </div>
-      <div id="ready-role" class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!</div>
-      <button id="btn-start" class="btn-big btn-start">START TOGETHER</button>
-      <div class="status">Either player can press Start!</div>
+      <div id="ready-role" class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!</div>
+      <button id="btn-start" class="btn-big btn-start">START DUEL</button>
+      <div class="status">Either player can start the match!</div>
     </div>
   </section>
 
@@ -130,15 +134,22 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- END SCREEN -->
   <section id="end-screen" class="screen">
     <div class="card">
-      <div id="end-badge" class="badge">Game Over</div>
-      <h1 id="end-title">DAWN REACHED!</h1>
-      <p id="end-sub" class="sub">Pawpaw & Ness saved the street together!</p>
-      <div class="stats-grid">
-        <div class="stat-card"><div id="st-score" class="stat-val">0</div><div class="stat-lbl">Score</div></div>
-        <div class="stat-card"><div id="st-kills" class="stat-val">0</div><div class="stat-lbl">Stopped</div></div>
-        <div class="stat-card"><div id="st-lives" class="stat-val">9</div><div class="stat-lbl">Lives Left</div></div>
+      <div id="end-badge" class="badge">Match Over</div>
+      <h1 id="end-title">YOU WIN!</h1>
+      <p id="end-sub" class="sub">Pawpaw ruled the Manila street!</p>
+      <div class="vs-grid">
+        <div id="card-p0" class="vs-card">
+          <div class="vs-name">🐈‍⬛ PAWPAW</div>
+          <div id="st-s0" class="vs-score">0</div>
+          <div id="st-m0" class="vs-meta">0 stopped • 9♥</div>
+        </div>
+        <div id="card-p1" class="vs-card">
+          <div class="vs-name">🐱 NESS</div>
+          <div id="st-s1" class="vs-score">0</div>
+          <div id="st-m1" class="vs-meta">0 stopped • 9♥</div>
+        </div>
       </div>
-      <button id="btn-again" class="btn-big btn-start">PLAY AGAIN</button>
+      <button id="btn-again" class="btn-big btn-start">REMATCH</button>
       <div id="end-status" class="status">Restarts for both phones together</div>
     </div>
   </section>
@@ -153,7 +164,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <div id="reconnect-overlay">
     <div class="spinner"></div>
     <h2 style="font-size:24px;font-weight:900">CONNECTION LOST — RECONNECTING…</h2>
-    <p id="reconn-msg" class="sub">Holding your round state. Stay on this screen.</p>
+    <p id="reconn-msg" class="sub">Holding your match state. Stay on this screen.</p>
     <button id="btn-retry-now" class="btn-ghost">RETRY NOW</button>
   </div>
 </div>
@@ -176,9 +187,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
-    ]
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+    ],
+    iceCandidatePoolSize: 4
   };
 
   // --- DOM —
@@ -193,6 +207,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   };
   const canvas = $('game-canvas');
   const ctx = canvas.getContext('2d');
+
+  if (navigator.share) $('btn-share').style.display = 'inline-block';
 
   // --- AUDIO (WebAudio Only) —
   let audioCtx = null, muted = false;
@@ -216,7 +232,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       : NESS_NOTES[noteIdx[1]++ % NESS_NOTES.length];
 
     if (player === 0) {
-      // Pawpaw: opera-style lower warm vibrato
       const osc = audioCtx.createOscillator();
       const sub = audioCtx.createOscillator();
       const vib = audioCtx.createOscillator();
@@ -228,8 +243,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       sub.frequency.setValueAtTime(freq * 0.5, now);
       vib.frequency.setValueAtTime(6.2, now);
       vibG.gain.setValueAtTime(7, now);
-      vib.connect(vibG);
-      vibG.connect(osc.frequency);
+      vib.connect(vibG); vibG.connect(osc.frequency);
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(0.22, now + 0.03);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
@@ -237,7 +251,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       osc.start(now); sub.start(now); vib.start(now);
       osc.stop(now + 0.36); sub.stop(now + 0.36); vib.stop(now + 0.36);
     } else {
-      // Ness: higher music-box chime
       const osc = audioCtx.createOscillator();
       const bell = audioCtx.createOscillator();
       const g = audioCtx.createGain();
@@ -257,19 +270,18 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     }
   }
 
-  function playDuetChime() {
+  function playSabotageSound() {
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime;
-    [880, 1318.5].forEach((f, i) => {
+    [520, 740, 1040].forEach((f, i) => {
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(f, now + i * 0.09);
-      g.gain.setValueAtTime(0.001, now + i * 0.09);
-      g.gain.linearRampToValueAtTime(0.22, now + i * 0.09 + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f, now + i * 0.06);
+      g.gain.setValueAtTime(0.12, now + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.34);
+      o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.2);
     });
   }
 
@@ -347,8 +359,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     });
   }
 
-  // --- NETWORKING (PeerJS) —
+  // --- NETWORKING (PeerJS with JSON serialization + TURN + Auto-Retry) —
   let role = null; // 'host' | 'guest'
+  let myIdx = 0;   // 0 = Pawpaw, 1 = Ness
   let roomCode = '';
   let peer = null;
   let conn = null;
@@ -356,6 +369,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   let lastRx = 0;
   let reconnTimer = null;
   let hbInterval = null;
+  let joinAttempts = 0;
 
   function genCode() {
     let s = '';
@@ -369,7 +383,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     if (conn) { try { conn.close(); } catch (_) {} conn = null; }
     if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
     connected = false;
+    joinAttempts = 0;
     $('reconnect-overlay').classList.remove('active');
+    $('btn-join-go').disabled = false;
   }
 
   function sendMsg(obj) {
@@ -383,49 +399,44 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     lastRx = performance.now();
     hbInterval = setInterval(() => {
       if (!connected) return;
-      if (role === 'guest' || gameState.phase !== 'playing') {
-        sendMsg({ t: 'p' });
-      }
-      if (performance.now() - lastRx > 4800) {
-        handleDisconnect();
-      }
+      if (role === 'guest' || gameState.phase !== 'playing') sendMsg({ t: 'p' });
+      if (performance.now() - lastRx > 5500) handleDisconnect();
     }, 1500);
   }
 
   function startHost() {
     cleanupNet();
     role = 'host';
+    myIdx = 0;
     roomCode = genCode();
-    $('host-code').textContent = roomCode;
+    $('host-code').textContent = '….';
     const url = location.origin + location.pathname + '?room=' + roomCode;
     $('host-link').textContent = url;
-    $('host-status').textContent = 'Opening room…';
+    $('host-status').textContent = 'Opening match on server…';
     $('host-status').className = 'status';
     showScreen('host');
 
-    peer = new Peer(PEER_PREFIX + roomCode, { config: ICE_CFG });
+    peer = new Peer(PEER_PREFIX + roomCode, { config: ICE_CFG, debug: 0 });
     peer.on('open', () => {
-      $('host-status').textContent = 'Waiting for Ness to join…';
+      $('host-code').textContent = roomCode;
+      $('host-status').textContent = 'Match open! Waiting for Ness…';
+      $('host-status').className = 'status ok';
     });
     peer.on('connection', c => {
-      if (conn && conn.open) { try { conn.close(); } catch (_) {} }
+      if (conn && conn.open && conn !== c) { try { conn.close(); } catch (_) {} }
       conn = c;
+      $('host-status').textContent = 'Ness found! Connecting…';
       bindConnEvents(c);
     });
     peer.on('disconnected', () => {
-      if (peer && !peer.destroyed) {
-        try { peer.reconnect(); } catch (_) {}
-      }
+      if (peer && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
     });
     peer.on('error', err => {
-      if (err && err.type === 'unavailable-id') {
-        startHost();
-        return;
-      }
-      $('host-status').textContent = 'Network issue — retrying…';
+      if (err && err.type === 'unavailable-id') { startHost(); return; }
+      $('host-status').textContent = 'Network hiccup — retrying…';
       $('host-status').className = 'status err';
       if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
-        showReconnect('Reconnecting room signaling…');
+        showReconnect('Reconnecting match signaling…');
       }
     });
   }
@@ -439,25 +450,37 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     }
     cleanupNet();
     role = 'guest';
+    myIdx = 1;
     roomCode = clean;
+    joinAttempts = 0;
     $('join-input').value = clean;
-    $('join-status').textContent = 'Connecting to ' + clean + '…';
+    $('join-status').textContent = '1/3 Connecting to server…';
     $('join-status').className = 'status';
     $('btn-join-go').disabled = true;
 
-    peer = new Peer(undefined, { config: ICE_CFG });
+    peer = new Peer(undefined, { config: ICE_CFG, debug: 0 });
     peer.on('open', () => {
+      $('join-status').textContent = '2/3 Finding match ' + roomCode + '…';
       connectToHost();
     });
     peer.on('error', err => {
-      $('btn-join-go').disabled = false;
+      if (connected) return;
       if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
         showReconnect('Searching for Pawpaw…');
         scheduleGuestReconnect();
+        return;
+      }
+      if (err && err.type === 'peer-unavailable' && joinAttempts < 6) {
+        joinAttempts++;
+        $('join-status').textContent = 'Waiting for match ' + roomCode + ' (retry ' + joinAttempts + '/6)…';
+        $('join-status').className = 'status';
+        clearTimeout(reconnTimer);
+        reconnTimer = setTimeout(connectToHost, 1600);
       } else {
+        $('btn-join-go').disabled = false;
         const msg = err && err.type === 'peer-unavailable'
-          ? 'Room ' + roomCode + ' not found. Check the code!'
-          : 'Could not connect. Tap JOIN to retry.';
+          ? 'Match ' + roomCode + ' not found. Check the code & tap JOIN!'
+          : 'Connection hiccup. Tap JOIN to retry.';
         $('join-status').textContent = msg;
         $('join-status').className = 'status err';
       }
@@ -465,61 +488,63 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   }
 
   function connectToHost() {
-    if (!peer || peer.destroyed) {
-      startGuest(roomCode);
-      return;
-    }
+    if (!peer || peer.destroyed) { startGuest(roomCode); return; }
     if (conn) { try { conn.close(); } catch (_) {} }
-    conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+    conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, serialization: 'json' });
     bindConnEvents(conn);
 
     clearTimeout(reconnTimer);
     reconnTimer = setTimeout(() => {
       if (!connected) {
-        $('btn-join-go').disabled = false;
         if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
           scheduleGuestReconnect();
+        } else if (joinAttempts < 3) {
+          joinAttempts++;
+          $('join-status').textContent = '3/3 Handshaking (attempt ' + (joinAttempts + 1) + ')…';
+          connectToHost();
         } else {
-          $('join-status').textContent = 'Connection timed out. Check code & retry.';
+          $('btn-join-go').disabled = false;
+          $('join-status').textContent = 'Timed out. Check code & tap JOIN.';
           $('join-status').className = 'status err';
         }
       }
-    }, 9000);
+    }, 6500);
+  }
+
+  function onChannelReady() {
+    if (connected) return;
+    clearTimeout(reconnTimer);
+    connected = true;
+    lastRx = performance.now();
+    $('btn-join-go').disabled = false;
+    $('reconnect-overlay').classList.remove('active');
+    startHeartbeat();
+    updateRoleLabels();
+    sendMsg({ t: 'hi' });
+
+    if (gameState.phase === 'playing') {
+      if (role === 'host') { gameState.paused = false; sendStateSnapshot(true); }
+      showScreen('game');
+    } else if (gameState.phase === 'ended') {
+      if (role === 'host') {
+        sendMsg({ t: 'over', w: gameState.winner, rsn: gameState.winReason, sc: gameState.score, k: gameState.kills, l: gameState.lives });
+      }
+      showScreen('end');
+    } else {
+      gameState.phase = 'ready';
+      showScreen('ready');
+    }
   }
 
   function bindConnEvents(c) {
-    c.on('open', () => {
-      clearTimeout(reconnTimer);
-      connected = true;
-      lastRx = performance.now();
-      $('btn-join-go').disabled = false;
-      $('reconnect-overlay').classList.remove('active');
-      startHeartbeat();
-      updateRoleLabels();
-
-      if (gameState.phase === 'playing') {
-        if (role === 'host') {
-          gameState.paused = false;
-          sendStateSnapshot(true);
-        }
-        showScreen('game');
-      } else if (gameState.phase === 'ended') {
-        if (role === 'host') {
-          sendMsg({ t: 'over', win: gameState.win ? 1 : 0, sc: gameState.score, k: gameState.kills, l: gameState.lives });
-        }
-        showScreen('end');
-      } else {
-        gameState.phase = 'ready';
-        showScreen('ready');
-      }
-    });
-
+    if (c.open) onChannelReady();
+    c.on('open', () => onChannelReady());
     c.on('data', data => {
       lastRx = performance.now();
+      if (!connected) onChannelReady();
       if (!data || typeof data !== 'object') return;
       handleMessage(data);
     });
-
     c.on('close', () => handleDisconnect());
     c.on('error', () => handleDisconnect());
   }
@@ -530,12 +555,10 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     if (gameState.phase === 'playing' || gameState.phase === 'countdown' || gameState.phase === 'ready' || gameState.phase === 'ended') {
       if (role === 'host') {
         gameState.paused = true;
-        if (peer && peer.disconnected && !peer.destroyed) {
-          try { peer.reconnect(); } catch (_) {}
-        }
-        showReconnect('Waiting for Ness to reconnect to room ' + roomCode + '…');
+        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
+        showReconnect('Waiting for Ness to reconnect to match ' + roomCode + '…');
       } else {
-        showReconnect('Reconnecting to room ' + roomCode + '…');
+        showReconnect('Reconnecting to match ' + roomCode + '…');
         scheduleGuestReconnect();
       }
     }
@@ -550,63 +573,59 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     clearTimeout(reconnTimer);
     reconnTimer = setTimeout(() => {
       if (!connected && role === 'guest') {
-        if (peer && peer.disconnected && !peer.destroyed) {
-          try { peer.reconnect(); } catch (_) {}
-        }
+        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
         connectToHost();
       }
     }, 2000);
   }
 
-  // --- GAME STATE —
+  // --- GAME STATE (1v1 COMPETITIVE) —
   const gameState = {
-    phase: 'home', // home | ready | countdown | playing | ended
+    phase: 'home',
     paused: false,
     timeLeft: TOTAL_TIME,
     round: 1,
-    lives: MAX_LIVES,
-    score: 0,
-    kills: 0,
-    win: false,
-    zombies: [], // {id, type, lane, x, y, hp, maxHp, spd, wob, targetY}
+    lives: [MAX_LIVES, MAX_LIVES],
+    score: [0, 0],
+    kills: [0, 0],
+    streak: [0, 0],
+    winner: -1, // 0=Pawpaw, 1=Ness, -1=Draw
+    winReason: '',
+    zombies: [],
     nextZId: 1,
     spawnTimer: 0.7,
-    lastLane: -1,
-    sameLaneCount: 0,
-    lastKillTime: [-9999, -9999],
     lastTapTime: [0, 0],
     lastSync: 0,
-    // Visual effects (local on both phones)
-    notes: [],      // {p, sx, sy, tx, ty, t, dur, glyph}
-    particles: [],  // {x, y, vx, vy, life, maxLife, col, sz}
-    popups: [],     // {x, y, text, col, life, big}
+    notes: [],
+    particles: [],
+    popups: [],
     catAnim: [0, 0],
     bannerText: '',
     bannerTimer: 0,
-    duetTimer: 0,
+    sabotageText: '',
+    sabotageTimer: 0,
     scareTimer: 0,
     shakeTimer: 0,
     flashTimer: 0
   };
 
-  // --- UI HELPERS —
   function showScreen(name) {
     Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
   }
 
   function updateRoleLabels() {
-    const txt = role === 'host'
-      ? 'YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!'
-      : 'YOU ARE NESS 🐱 — TAP TO SING!';
-    $('ready-role').textContent = txt;
-    $('role-footer').textContent = txt;
-    $('cd-role').textContent = txt;
+    const readyTxt = myIdx === 0 ? 'YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!' : 'YOU ARE NESS 🐱 — BEAT PAWPAW!';
+    const footTxt = myIdx === 0 ? 'YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!' : 'YOU ARE NESS 🐱 — TAP TO SING!';
+    $('ready-role').textContent = readyTxt;
+    $('role-footer').textContent = footTxt;
+    $('cd-role').textContent = footTxt;
   }
 
   // --- PROTOCOL HANDLER —
   function handleMessage(m) {
     switch (m.t) {
-      case 'p': break;
+      case 'p':
+      case 'hi': break;
       case 'start':
       case 'again':
         if (role === 'host') hostStartCountdown();
@@ -626,15 +645,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         if (role === 'guest') triggerSingVisual(m.p, m.tx, m.ty);
         break;
       case 'kill':
-        if (role === 'guest') triggerKillVisual(m.p, m.x, m.y, m.pts, !!m.gold, !!m.duet);
+        if (role === 'guest') triggerKillVisual(m.p, m.x, m.y, m.pts, !!m.gold, !!m.sab);
         break;
       case 'shld':
         if (role === 'guest') triggerShieldVisual(m.x, m.y);
         break;
-      case 'scare':
+      case 'hit':
         if (role === 'guest') {
           gameState.lives = m.l;
-          triggerScare();
+          triggerHitFeedback(m.p);
         }
         break;
       case 'rnd':
@@ -645,7 +664,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         break;
       case 'over':
         if (role === 'guest') {
-          showEndScreen(!!m.win, m.sc, m.k, m.l);
+          showEndScreen(m.w, m.rsn, m.sc, m.k, m.l);
         }
         break;
     }
@@ -697,47 +716,56 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     gameState.paused = false;
     gameState.timeLeft = TOTAL_TIME;
     gameState.round = 1;
-    gameState.lives = MAX_LIVES;
-    gameState.score = 0;
-    gameState.kills = 0;
-    gameState.win = false;
+    gameState.lives = [MAX_LIVES, MAX_LIVES];
+    gameState.score = [0, 0];
+    gameState.kills = [0, 0];
+    gameState.streak = [0, 0];
+    gameState.winner = -1;
+    gameState.winReason = '';
     gameState.zombies = [];
     gameState.nextZId = 1;
-    gameState.spawnTimer = 0.55;
-    gameState.lastLane = -1;
-    gameState.sameLaneCount = 0;
-    gameState.lastKillTime = [-9999, -9999];
+    gameState.spawnTimer = 0.6;
     gameState.notes = [];
     gameState.particles = [];
     gameState.popups = [];
     gameState.catAnim = [0, 0];
     gameState.bannerText = '';
     gameState.bannerTimer = 0;
-    gameState.duetTimer = 0;
+    gameState.sabotageText = '';
+    gameState.sabotageTimer = 0;
     gameState.scareTimer = 0;
     gameState.shakeTimer = 0;
     gameState.flashTimer = 0;
     noteIdx = [0, 0];
   }
 
-  function showEndScreen(win, score, kills, lives) {
+  function showEndScreen(winner, reason, scores, kills, lives) {
     gameState.phase = 'ended';
-    gameState.win = win;
-    gameState.score = score;
+    gameState.winner = winner;
+    gameState.winReason = reason;
+    gameState.score = scores;
     gameState.kills = kills;
     gameState.lives = lives;
     $('countdown-overlay').classList.remove('active');
-    $('end-badge').textContent = win ? '🌅 DAWN SURVIVED' : '💀 OVERRUN';
-    $('end-title').textContent = win ? 'YOU WIN TOGETHER!' : 'OUT OF LIVES!';
-    $('end-title').style.color = win ? '#4ade80' : '#f87171';
-    $('end-sub').textContent = win
-      ? 'Pawpaw & Ness sang the zombies away until sunrise!'
-      : 'The Manila zombies reached the cats. Try again together!';
-    $('st-score').textContent = score;
-    $('st-kills').textContent = kills;
-    $('st-lives').textContent = lives;
+
+    const iWon = winner === myIdx;
+    const isDraw = winner === -1;
+    $('end-badge').textContent = reason;
+    $('end-title').textContent = isDraw ? "IT'S A DRAW!" : (iWon ? 'YOU WIN!' : 'YOU LOSE!');
+    $('end-title').style.color = isDraw ? '#fbbf24' : (iWon ? '#4ade80' : '#f87171');
+    $('end-sub').textContent = isDraw
+      ? 'Dead even at sunrise! Run it back!'
+      : (winner === 0 ? 'Pawpaw 🐈‍⬛ conquered the Manila street!' : 'Ness 🐱 conquered the Manila street!');
+
+    $('st-s0').textContent = scores[0];
+    $('st-m0').textContent = `${kills[0]} stopped • ${lives[0]}♥`;
+    $('st-s1').textContent = scores[1];
+    $('st-m1').textContent = `${kills[1]} stopped • ${lives[1]}♥`;
+    $('card-p0').classList.toggle('winner', winner === 0);
+    $('card-p1').classList.toggle('winner', winner === 1);
+
     showScreen('end');
-    playEndFanfare(win);
+    playEndFanfare(iWon || isDraw);
   }
 
   // --- HOST LOGIC —
@@ -746,7 +774,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     if (now - gameState.lastTapTime[p] < 130) return;
     gameState.lastTapTime[p] = now;
 
-    // Find nearest zombie in player's lane (largest y, already visible)
     let target = null;
     for (let i = 0; i < gameState.zombies.length; i++) {
       const z = gameState.zombies[i];
@@ -764,83 +791,80 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
     target.hp -= 1;
     if (target.hp > 0) {
-      // Tank shield broken
       target.y = Math.max(70, target.y - 22);
       triggerShieldVisual(target.x, target.y);
       sendMsg({ t: 'shld', x: Math.round(target.x), y: Math.round(target.y) });
       return;
     }
 
-    // Destroy zombie
     const idx = gameState.zombies.indexOf(target);
     if (idx !== -1) gameState.zombies.splice(idx, 1);
 
     const isGold = target.type === 3;
     let pts = target.type === 1 ? 25 : (target.type === 2 ? 20 : (isGold ? 50 : 10));
-    gameState.kills += 1;
-    if (isGold && gameState.lives < MAX_LIVES) {
-      gameState.lives += 1;
+    gameState.kills[p] += 1;
+    gameState.streak[p] += 1;
+    if (isGold && gameState.lives[p] < MAX_LIVES) {
+      gameState.lives[p] += 1;
     }
 
-    // Duet Bonus check (within 1000ms of partner's kill)
-    let duet = false;
-    const other = 1 - p;
-    if (now - gameState.lastKillTime[other] <= 1000) {
-      duet = true;
-      pts += 20;
-      gameState.lastKillTime[0] = -9999;
-      gameState.lastKillTime[1] = -9999;
-    } else {
-      gameState.lastKillTime[p] = now;
+    // 5-kill streak sends a fast Sabotage Zombie to rival!
+    let sab = false;
+    if (gameState.streak[p] >= 5) {
+      gameState.streak[p] = 0;
+      sab = true;
+      pts += 15;
+      const rival = 1 - p;
+      const jx = (Math.random() - 0.5) * 56;
+      gameState.zombies.push({
+        id: gameState.nextZId++,
+        type: 2, lane: rival, x: LANE_X[rival] + jx, y: 74,
+        hp: 1, maxHp: 1, spd: 162, wob: Math.random() * Math.PI * 2, targetY: 74
+      });
     }
 
-    gameState.score += pts;
-    triggerKillVisual(p, target.x, target.y, pts, isGold, duet);
+    gameState.score[p] += pts;
+    triggerKillVisual(p, target.x, target.y, pts, isGold, sab);
     sendMsg({
       t: 'kill', p,
       x: Math.round(target.x), y: Math.round(target.y),
-      pts, gold: isGold ? 1 : 0, duet: duet ? 1 : 0
+      pts, gold: isGold ? 1 : 0, sab: sab ? 1 : 0
     });
   }
 
-  function spawnZombie() {
+  function spawnMirroredWave() {
     const r = gameState.round;
-    let lane = Math.random() < 0.5 ? 0 : 1;
-    if (lane === gameState.lastLane) {
-      gameState.sameLaneCount++;
-      if (gameState.sameLaneCount >= 2) {
-        lane = 1 - lane;
-        gameState.sameLaneCount = 0;
-      }
-    } else {
-      gameState.sameLaneCount = 1;
-    }
-    gameState.lastLane = lane;
-
-    // Pick type: 0=normal, 1=tank, 2=runner, 3=golden
-    let type = 0, hp = 1, spd = 72 + Math.random() * 16;
+    let type = 0, hp = 1, spd = 76 + Math.random() * 14;
     const roll = Math.random();
     if (r === 1) {
-      if (roll < 0.07) { type = 3; spd = 92 + Math.random() * 14; }
+      if (roll < 0.08) { type = 3; spd = 95; }
     } else if (r === 2) {
-      if (roll < 0.10) { type = 3; spd = 108 + Math.random() * 16; }
-      else if (roll < 0.42) { type = 1; hp = 2; spd = 74 + Math.random() * 14; }
-      else { type = 0; spd = 96 + Math.random() * 18; }
+      if (roll < 0.10) { type = 3; spd = 112; }
+      else if (roll < 0.42) { type = 1; hp = 2; spd = 78; }
+      else { type = 0; spd = 100; }
     } else {
-      if (roll < 0.11) { type = 3; spd = 132 + Math.random() * 18; }
-      else if (roll < 0.36) { type = 1; hp = 2; spd = 90 + Math.random() * 14; }
-      else if (roll < 0.72) { type = 2; spd = 152 + Math.random() * 24; }
-      else { type = 0; spd = 118 + Math.random() * 18; }
+      if (roll < 0.11) { type = 3; spd = 135; }
+      else if (roll < 0.36) { type = 1; hp = 2; spd = 94; }
+      else if (roll < 0.72) { type = 2; spd = 156; }
+      else { type = 0; spd = 122; }
     }
 
-    const jitter = (Math.random() - 0.5) * 66;
-    const x = LANE_X[lane] + jitter;
-    gameState.zombies.push({
-      id: gameState.nextZId++,
-      type, lane, x, y: 74, hp, maxHp: hp, spd,
-      wob: Math.random() * Math.PI * 2,
-      targetY: 74
+    const jitter = (Math.random() - 0.5) * 60;
+    [0, 1].forEach(lane => {
+      gameState.zombies.push({
+        id: gameState.nextZId++,
+        type, lane,
+        x: LANE_X[lane] + (lane === 0 ? jitter : -jitter),
+        y: 74, hp, maxHp: hp, spd,
+        wob: Math.random() * Math.PI * 2,
+        targetY: 74
+      });
     });
+  }
+
+  function finishMatch(winner, reason) {
+    sendMsg({ t: 'over', w: winner, rsn: reason, sc: gameState.score, k: gameState.kills, l: gameState.lives });
+    showEndScreen(winner, reason, gameState.score, gameState.kills, gameState.lives);
   }
 
   function updateHost(dt, now) {
@@ -855,40 +879,41 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       sendMsg({ t: 'rnd', r: newRound });
     }
 
-    // Spawn logic
     gameState.spawnTimer -= dt;
     if (gameState.spawnTimer <= 0 && gameState.timeLeft > 1.2) {
-      spawnZombie();
-      const base = gameState.round === 1 ? 1.22 : (gameState.round === 2 ? 0.86 : 0.62);
-      gameState.spawnTimer = base * (0.82 + Math.random() * 0.36);
+      spawnMirroredWave();
+      const base = gameState.round === 1 ? 1.85 : (gameState.round === 2 ? 1.32 : 0.98);
+      gameState.spawnTimer = base * (0.85 + Math.random() * 0.3);
     }
 
-    // Move zombies
     for (let i = gameState.zombies.length - 1; i >= 0; i--) {
       const z = gameState.zombies[i];
       z.y += z.spd * dt;
       z.wob += dt * (z.type === 2 ? 12 : 6.5);
       if (z.y >= CAT_Y - 24) {
+        const victim = z.lane;
         gameState.zombies.splice(i, 1);
-        gameState.lives = Math.max(0, gameState.lives - 1);
-        triggerScare();
-        sendMsg({ t: 'scare', l: gameState.lives });
-        if (gameState.lives <= 0) {
-          sendMsg({ t: 'over', win: 0, sc: gameState.score, k: gameState.kills, l: 0 });
-          showEndScreen(false, gameState.score, gameState.kills, 0);
+        gameState.lives[victim] = Math.max(0, gameState.lives[victim] - 1);
+        gameState.streak[victim] = 0;
+        triggerHitFeedback(victim);
+        sendMsg({ t: 'hit', p: victim, l: gameState.lives });
+        if (gameState.lives[victim] <= 0) {
+          finishMatch(1 - victim, '💥 KNOCKOUT!');
           return;
         }
       }
     }
 
-    // Win check at 60s
     if (gameState.timeLeft <= 0) {
-      sendMsg({ t: 'over', win: 1, sc: gameState.score, k: gameState.kills, l: gameState.lives });
-      showEndScreen(true, gameState.score, gameState.kills, gameState.lives);
+      let winner = -1;
+      if (gameState.score[0] > gameState.score[1]) winner = 0;
+      else if (gameState.score[1] > gameState.score[0]) winner = 1;
+      else if (gameState.lives[0] > gameState.lives[1]) winner = 0;
+      else if (gameState.lives[1] > gameState.lives[0]) winner = 1;
+      finishMatch(winner, '🌅 DAWN SCORE');
       return;
     }
 
-    // Compact 10Hz state snapshot
     if (now - gameState.lastSync >= 100) {
       gameState.lastSync = now;
       sendStateSnapshot(false);
@@ -978,30 +1003,33 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     gameState.popups.push({ x, y: y - 16, text: 'SHIELD!', col: '#7dd3fc', life: 0.65, big: false });
   }
 
-  function triggerKillVisual(p, x, y, pts, isGold, duet) {
+  function triggerKillVisual(p, x, y, pts, isGold, sab) {
     const col = isGold ? '#fbbf24' : (p === 0 ? '#a78bfa' : '#f472b6');
     spawnBurst(x, y, col, isGold ? 20 : 13);
     const label = isGold ? `+${pts} +1♥` : `+${pts}`;
     gameState.popups.push({ x, y: y - 10, text: label, col: isGold ? '#fde047' : '#ffffff', life: 0.85, big: isGold });
     if (isGold) playGoldSound();
-    if (duet) {
-      gameState.duetTimer = 1.05;
-      playDuetChime();
+    if (sab) {
+      gameState.sabotageText = p === myIdx ? '⚡ SENT ZOMBIE TO RIVAL!' : '⚠️ RIVAL SENT A ZOMBIE!';
+      gameState.sabotageTimer = 1.15;
+      playSabotageSound();
     }
   }
 
-  function triggerScare() {
-    gameState.scareTimer = 0.58;
-    gameState.shakeTimer = 0.52;
-    gameState.flashTimer = 0.48;
-    playScareSound();
-    if (navigator.vibrate) {
-      try { navigator.vibrate([120, 40, 180]); } catch (_) {}
+  function triggerHitFeedback(victim) {
+    if (victim === myIdx) {
+      gameState.scareTimer = 0.58;
+      gameState.shakeTimer = 0.52;
+      gameState.flashTimer = 0.48;
+      playScareSound();
+      if (navigator.vibrate) { try { navigator.vibrate([120, 40, 180]); } catch (_) {} }
+    } else {
+      gameState.popups.push({ x: LANE_X[victim], y: CAT_Y - 50, text: 'RIVAL -1♥!', col: '#4ade80', life: 1.0, big: true });
     }
   }
 
   function triggerRoundBanner(r) {
-    gameState.bannerText = r === 2 ? 'ROUND 2 — FASTER!' : 'ROUND 3 — SURVIVE DAWN!';
+    gameState.bannerText = r === 2 ? 'ROUND 2 — FASTER!' : 'ROUND 3 — FINAL SPRINT!';
     gameState.bannerTimer = 1.35;
     playBeep(true);
   }
@@ -1021,7 +1049,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   function updateFx(dt) {
     for (let i = 0; i < 2; i++) gameState.catAnim[i] = Math.max(0, gameState.catAnim[i] - dt);
     if (gameState.bannerTimer > 0) gameState.bannerTimer -= dt;
-    if (gameState.duetTimer > 0) gameState.duetTimer -= dt;
+    if (gameState.sabotageTimer > 0) gameState.sabotageTimer -= dt;
     if (gameState.scareTimer > 0) gameState.scareTimer -= dt;
     if (gameState.shakeTimer > 0) gameState.shakeTimer -= dt;
     if (gameState.flashTimer > 0) gameState.flashTimer -= dt;
@@ -1052,7 +1080,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   }
 
   function drawSkyAndStreet(prog, now) {
-    // Night -> Purple pre-dawn -> Warm Manila sunrise
     let topC, midC, botC;
     if (prog < 0.5) {
       const t = prog * 2;
@@ -1066,25 +1093,19 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       botC = lerpRGB([116, 48, 88], [251, 178, 84], t);
     }
     const g = ctx.createLinearGradient(0, 0, 0, 250);
-    g.addColorStop(0, topC);
-    g.addColorStop(0.65, midC);
-    g.addColorStop(1, botC);
+    g.addColorStop(0, topC); g.addColorStop(0.65, midC); g.addColorStop(1, botC);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, VW, 260);
 
-    // Stars fading as dawn rises
     const starAlpha = Math.max(0, 1 - prog * 1.4);
     if (starAlpha > 0.02) {
       ctx.fillStyle = `rgba(255,255,255,${starAlpha.toFixed(2)})`;
       for (let i = 0; i < 24; i++) {
-        const sx = (i * 73 + 19) % VW;
-        const sy = (i * 41 + 14) % 135;
-        const r = (i % 3 === 0) ? 1.8 : 1.1;
-        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+        const sx = (i * 73 + 19) % VW, sy = (i * 41 + 14) % 135;
+        ctx.beginPath(); ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2); ctx.fill();
       }
     }
 
-    // Rising sun glow in Round 3
     if (prog > 0.58) {
       const st = (prog - 0.58) / 0.42;
       const sunY = lerp(225, 148, st);
@@ -1095,17 +1116,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       ctx.beginPath(); ctx.arc(VW / 2, sunY, 110, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Manila street skyline silhouettes
     ctx.fillStyle = '#0c0f22';
-    const bldgs = [[0,140,46,90],[44,122,42,108],[84,152,38,78],[120,132,48,98],[232,128,46,102],[276,148,44,82],[318,118,42,112],[358,142,42,88]];
-    bldgs.forEach(b => ctx.fillRect(b[0], b[1], b[2], b[3]));
-    // Warm sari-sari / apartment windows
+    [[0,140,46,90],[44,122,42,108],[84,152,38,78],[120,132,48,98],[232,128,46,102],[276,148,44,82],[318,118,42,112],[358,142,42,88]].forEach(b => ctx.fillRect(b[0], b[1], b[2], b[3]));
     ctx.fillStyle = 'rgba(253,224,71,0.45)';
-    [[14,156],[26,156],[54,138],[66,156],[134,148],[246,144],[260,162],[330,136],[342,154],[370,158]].forEach(w => {
-      ctx.fillRect(w[0], w[1], 7, 9);
-    });
+    [[14,156],[26,156],[54,138],[66,156],[134,148],[246,144],[260,162],[330,136],[342,154],[370,158]].forEach(w => ctx.fillRect(w[0], w[1], 7, 9));
 
-    // Overhead Manila power lines
     ctx.strokeStyle = 'rgba(15,23,42,0.75)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1113,34 +1128,27 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.moveTo(0, 138); ctx.quadraticCurveTo(VW / 2, 166, VW, 134);
     ctx.stroke();
 
-    // Road / street surface
     const rgRoad = ctx.createLinearGradient(0, 215, 0, VH);
-    rgRoad.addColorStop(0, '#17192d');
-    rgRoad.addColorStop(1, '#0e1020');
+    rgRoad.addColorStop(0, '#17192d'); rgRoad.addColorStop(1, '#0e1020');
     ctx.fillStyle = rgRoad;
     ctx.fillRect(0, 215, VW, VH - 215);
 
-    // Sidewalks
     ctx.fillStyle = '#20243d';
     ctx.fillRect(0, 215, 22, VH - 215);
     ctx.fillRect(VW - 22, 215, 22, VH - 215);
 
-    // Subtle player lane tint
-    const myLane = role === 'guest' ? 1 : 0;
-    ctx.fillStyle = myLane === 0 ? 'rgba(139,92,246,0.06)' : 'rgba(236,72,153,0.06)';
-    ctx.fillRect(myLane === 0 ? 22 : VW / 2, 215, VW / 2 - 22, VH - 215);
+    // Highlight player's own lane
+    ctx.fillStyle = myIdx === 0 ? 'rgba(139,92,246,0.09)' : 'rgba(236,72,153,0.09)';
+    ctx.fillRect(myIdx === 0 ? 22 : VW / 2, 215, VW / 2 - 22, VH - 215);
 
-    // Center dashed Manila street line
-    ctx.strokeStyle = 'rgba(251,191,36,0.42)';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([18, 16]);
+    // Solid competitive divider line
+    ctx.strokeStyle = 'rgba(244,63,94,0.65)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(VW / 2, 220);
-    ctx.lineTo(VW / 2, CAT_Y + 40);
+    ctx.moveTo(VW / 2, 218);
+    ctx.lineTo(VW / 2, CAT_Y + 45);
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // Defense line in front of cats
     ctx.strokeStyle = 'rgba(248,113,113,0.38)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1148,7 +1156,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.lineTo(VW - 22, CAT_Y - 34);
     ctx.stroke();
 
-    // Streetlamp glow halos
     const flicker = 0.85 + Math.sin(now * 0.008) * 0.08;
     [22, VW - 22].forEach(lx => {
       const lg = ctx.createRadialGradient(lx, 232, 2, lx, 232, 65);
@@ -1168,34 +1175,26 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.save();
     ctx.translate(x, cy);
 
-    // Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.42)';
     ctx.beginPath(); ctx.ellipse(0, 28 + bounce, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Tail
     ctx.strokeStyle = isPaw ? '#111827' : '#f59e0b';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
+    ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(isPaw ? -20 : 20, 14);
     ctx.quadraticCurveTo(isPaw ? -38 : 38, -2, isPaw ? -28 : 28, -14);
     ctx.stroke();
 
-    // Body
     ctx.fillStyle = isPaw ? '#111827' : '#fff7ed';
     ctx.strokeStyle = isPaw ? '#475569' : '#d97706';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 10, 22, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Calico patches for Ness
     if (!isPaw) {
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath(); ctx.arc(-9, 12, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath(); ctx.arc(10, 15, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(-9, 12, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(10, 15, 7, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Ears
     ctx.fillStyle = isPaw ? '#111827' : '#fff7ed';
     ctx.beginPath(); ctx.moveTo(-18, -14); ctx.lineTo(-22, -34); ctx.lineTo(-5, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(18, -14); ctx.lineTo(22, -34); ctx.lineTo(5, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1203,39 +1202,32 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.beginPath(); ctx.moveTo(-16, -16); ctx.lineTo(-19, -28); ctx.lineTo(-9, -21); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(16, -16); ctx.lineTo(19, -28); ctx.lineTo(9, -21); ctx.closePath(); ctx.fill();
 
-    // Head
     ctx.fillStyle = isPaw ? '#111827' : '#fff7ed';
     ctx.beginPath(); ctx.arc(0, -10, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     if (!isPaw) {
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath(); ctx.arc(-11, -18, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1f2937';
-      ctx.beginPath(); ctx.arc(12, -16, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(-11, -18, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(12, -16, 7, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Eyes
     ctx.fillStyle = isPaw ? '#fde047' : '#22c55e';
     ctx.beginPath(); ctx.arc(-8, -12, 4.2, 0, Math.PI * 2); ctx.arc(8, -12, 4.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#09090b';
     ctx.beginPath(); ctx.arc(-8, -12, 2, 0, Math.PI * 2); ctx.arc(8, -12, 2, 0, Math.PI * 2); ctx.fill();
 
-    // Mouth (opens wide when singing!)
     if (anim > 0.02) {
       ctx.fillStyle = '#f43f5e';
       ctx.beginPath(); ctx.ellipse(0, -1, 6, 7.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
     } else {
-      ctx.strokeStyle = isPaw ? '#e2e8f0' : '#334155';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = isPaw ? '#e2e8f0' : '#334155'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-4, -3); ctx.quadraticCurveTo(0, 1, 4, -3); ctx.stroke();
     }
 
-    // Name tag
-    ctx.fillStyle = isPaw ? '#c4b5fd' : '#fbcfe8';
+    ctx.fillStyle = p === myIdx ? '#fde047' : '#94a3b8';
     ctx.font = '900 12px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(isPaw ? 'PAWPAW' : 'NESS', 0, 44);
+    ctx.fillText(isPaw ? (myIdx === 0 ? 'PAWPAW (YOU)' : 'PAWPAW') : (myIdx === 1 ? 'NESS (YOU)' : 'NESS'), 0, 44);
     ctx.restore();
   }
 
@@ -1249,16 +1241,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.rotate(tilt);
     ctx.scale(scale, scale);
 
-    // Golden sparkle aura
     if (z.type === 3) {
       const pulse = 26 + Math.sin(now * 0.015) * 5;
       const gg = ctx.createRadialGradient(0, 0, 6, 0, 0, pulse);
-      gg.addColorStop(0, 'rgba(253,224,71,0.65)');
-      gg.addColorStop(1, 'rgba(253,224,71,0)');
-      ctx.fillStyle = gg;
-      ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI * 2); ctx.fill();
-
-      // Orbiting sparkles
+      gg.addColorStop(0, 'rgba(253,224,71,0.65)'); gg.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fef08a';
       for (let i = 0; i < 4; i++) {
         const a = now * 0.006 + i * Math.PI * 0.5;
@@ -1266,103 +1253,95 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       }
     }
 
-    // Runner speed lines
     if (z.type === 2) {
-      ctx.strokeStyle = 'rgba(248,113,113,0.45)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(248,113,113,0.45)'; ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(-10, -24); ctx.lineTo(-10, -38);
       ctx.moveTo(10, -22); ctx.lineTo(10, -36);
       ctx.stroke();
     }
 
-    // Reaching arms toward cats
     const skin = z.type === 3 ? '#facc15' : (z.type === 1 ? '#4d7c58' : (z.type === 2 ? '#65a30d' : '#6b8f71'));
-    ctx.strokeStyle = skin;
-    ctx.lineWidth = 5.5;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = skin; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
     const armReach = Math.sin(z.wob * 1.3) * 4;
     ctx.beginPath();
     ctx.moveTo(-13, 2); ctx.lineTo(-17, 19 + armReach);
     ctx.moveTo(13, 2); ctx.lineTo(17, 19 - armReach);
     ctx.stroke();
 
-    // Torso
     ctx.fillStyle = z.type === 3 ? '#b45309' : (z.type === 1 ? '#334155' : (z.type === 2 ? '#7f1d1d' : '#3f3f46'));
     ctx.beginPath(); ctx.roundRect(-13, -4, 26, 22, 6); ctx.fill();
 
-    // Head
     ctx.fillStyle = skin;
     ctx.beginPath(); ctx.arc(0, -13, 14, 0, Math.PI * 2); ctx.fill();
 
-    // Glowing red eyes
-    ctx.shadowColor = '#ef4444';
-    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
     ctx.fillStyle = '#ff2222';
     ctx.beginPath(); ctx.arc(-5, -14, 3.2, 0, Math.PI * 2); ctx.arc(5, -14, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Jagged mouth
     ctx.fillStyle = '#18181b';
     ctx.beginPath(); ctx.roundRect(-6, -7, 12, 4.5, 2); ctx.fill();
 
-    // Tank shield (when hp >= 2)
     if (z.type === 1 && z.hp >= 2) {
       ctx.fillStyle = 'rgba(56,189,248,0.28)';
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(0, -6); ctx.lineTo(15, -2); ctx.lineTo(13, 14); ctx.lineTo(0, 22); ctx.lineTo(-13, 14); ctx.lineTo(-15, -2);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Golden crown / +1 heart hint
     if (z.type === 3) {
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '900 11px system-ui';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef08a'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center';
       ctx.fillText('★ +1♥', 0, -30);
     }
-
     ctx.restore();
   }
 
   function drawHud() {
-    // Top translucent bar
-    ctx.fillStyle = 'rgba(9,11,26,0.74)';
-    ctx.fillRect(0, 0, VW, 62);
+    ctx.fillStyle = 'rgba(9,11,26,0.78)';
+    ctx.fillRect(0, 0, VW, 64);
 
-    // Lives (9 hearts)
-    ctx.font = '900 15px system-ui';
+    // Left: Pawpaw
     ctx.textAlign = 'left';
-    ctx.fillStyle = gameState.lives <= 2 ? '#f87171' : '#fb7185';
-    ctx.fillText(`♥ ${gameState.lives}/${MAX_LIVES}`, 14, 26);
+    ctx.font = '900 12px system-ui';
+    ctx.fillStyle = myIdx === 0 ? '#fde047' : '#c4b5fd';
+    ctx.fillText('🐈‍⬛ PAWPAW', 10, 18);
+    ctx.font = '900 15px system-ui';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${gameState.score[0]} pts`, 10, 36);
+    ctx.font = '900 13px system-ui';
+    ctx.fillStyle = gameState.lives[0] <= 2 ? '#f87171' : '#fb7185';
+    ctx.fillText(`♥ ${gameState.lives[0]}/${MAX_LIVES}`, 10, 54);
 
-    // Score
-    ctx.fillStyle = '#fde047';
-    ctx.font = '900 14px system-ui';
-    ctx.fillText(`SCORE ${gameState.score}`, 14, 48);
-
-    // Center Timer & Round
+    // Center: Timer & Round
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 24px system-ui';
-    ctx.fillText(Math.ceil(gameState.timeLeft) + 's', VW / 2, 29);
-    ctx.fillStyle = '#7dd3fc';
-    ctx.font = '800 12px system-ui';
-    ctx.fillText(`ROUND ${gameState.round} / 3`, VW / 2, 48);
+    ctx.fillText(Math.ceil(gameState.timeLeft) + 's', VW / 2, 30);
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '800 11px system-ui';
+    ctx.fillText(`ROUND ${gameState.round}/3`, VW / 2, 50);
 
-    // Dawn progress bar under HUD
+    // Right: Ness (shifted left of mute button)
+    ctx.textAlign = 'right';
+    ctx.font = '900 12px system-ui';
+    ctx.fillStyle = myIdx === 1 ? '#fde047' : '#f9a8d4';
+    ctx.fillText('NESS 🐱', VW - 56, 18);
+    ctx.font = '900 15px system-ui';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${gameState.score[1]} pts`, VW - 56, 36);
+    ctx.font = '900 13px system-ui';
+    ctx.fillStyle = gameState.lives[1] <= 2 ? '#f87171' : '#fb7185';
+    ctx.fillText(`♥ ${gameState.lives[1]}/${MAX_LIVES}`, VW - 56, 54);
+
     const prog = Math.min(1, Math.max(0, (TOTAL_TIME - gameState.timeLeft) / TOTAL_TIME));
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.fillRect(0, 60, VW, 4);
+    ctx.fillRect(0, 62, VW, 4);
     const pg = ctx.createLinearGradient(0, 0, VW, 0);
-    pg.addColorStop(0, '#6366f1');
-    pg.addColorStop(0.5, '#ec4899');
-    pg.addColorStop(1, '#fbbf24');
+    pg.addColorStop(0, '#e11d48'); pg.addColorStop(0.5, '#f97316'); pg.addColorStop(1, '#fbbf24');
     ctx.fillStyle = pg;
-    ctx.fillRect(0, 60, VW * prog, 4);
+    ctx.fillRect(0, 62, VW * prog, 4);
   }
 
   function drawJumpScare() {
@@ -1375,30 +1354,22 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.translate(VW / 2, VH / 2 - 20);
     ctx.scale(scale, scale);
 
-    // Big fun-scary zombie face (no blood)
-    ctx.fillStyle = '#4d7c58';
-    ctx.strokeStyle = '#14532d';
-    ctx.lineWidth = 6;
+    ctx.fillStyle = '#4d7c58'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Angry brows
-    ctx.strokeStyle = '#09090b';
-    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#09090b'; ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.moveTo(-78, -52); ctx.lineTo(-22, -28);
     ctx.moveTo(78, -52); ctx.lineTo(22, -28);
     ctx.stroke();
 
-    // Huge glowing red eyes
-    ctx.shadowColor = '#ef4444';
-    ctx.shadowBlur = 24;
+    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 24;
     ctx.fillStyle = '#ff1e1e';
     ctx.beginPath(); ctx.arc(-48, -16, 26, 0, Math.PI * 2); ctx.arc(48, -16, 26, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(-48, -16, 7, 0, Math.PI * 2); ctx.arc(48, -16, 7, 0, Math.PI * 2); ctx.fill();
 
-    // Screaming open mouth with cartoon teeth
     ctx.fillStyle = '#18181b';
     ctx.beginPath(); ctx.ellipse(0, 56, 62, 42, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f8fafc';
@@ -1407,9 +1378,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       ctx.fillRect(i * 20 - 6, 78, 12, 14);
     }
 
-    ctx.fillStyle = '#fef08a';
-    ctx.font = '900 28px system-ui';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a'; ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
     ctx.fillText('-1 LIFE!', 0, 145);
     ctx.restore();
   }
@@ -1424,27 +1393,22 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     const prog = Math.min(1, Math.max(0, (TOTAL_TIME - gameState.timeLeft) / TOTAL_TIME));
     drawSkyAndStreet(prog, now);
 
-    // Draw zombies sorted by y
     const sorted = gameState.zombies.slice().sort((a, b) => a.y - b.y);
     for (let i = 0; i < sorted.length; i++) drawZombie(sorted[i], now);
 
-    // Draw musical notes
     for (let i = 0; i < gameState.notes.length; i++) {
       const n = gameState.notes[i];
       const u = Math.min(1, n.t / n.dur);
       const nx = lerp(n.sx, n.tx, u);
       const ny = lerp(n.sy, n.ty, u) - Math.sin(u * Math.PI) * 28;
       ctx.fillStyle = n.p === 0 ? '#c4b5fd' : '#f9a8d4';
-      ctx.font = '900 28px system-ui';
-      ctx.textAlign = 'center';
+      ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
       ctx.fillText(n.glyph, nx, ny);
     }
 
-    // Draw cats
     drawCat(0, CAT_X[0], CAT_Y);
     drawCat(1, CAT_X[1], CAT_Y);
 
-    // Particles
     for (let i = 0; i < gameState.particles.length; i++) {
       const pt = gameState.particles[i];
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -1453,46 +1417,38 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     }
     ctx.globalAlpha = 1;
 
-    // Score popups
     for (let i = 0; i < gameState.popups.length; i++) {
       const po = gameState.popups[i];
       ctx.globalAlpha = Math.min(1, po.life * 1.6);
       ctx.fillStyle = po.col;
-      ctx.font = po.big ? '900 24px system-ui' : '900 18px system-ui';
+      ctx.font = po.big ? '900 22px system-ui' : '900 18px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText(po.text, po.x, po.y);
     }
     ctx.globalAlpha = 1;
 
-    // DUET BONUS banner
-    if (gameState.duetTimer > 0) {
-      const a = Math.min(1, gameState.duetTimer * 2);
+    if (gameState.sabotageTimer > 0) {
       ctx.save();
-      ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(250,204,21,0.95)';
-      ctx.beginPath(); ctx.roundRect(54, 128, VW - 108, 46, 16); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '900 22px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('🎵 DUET BONUS +20! 🎵', VW / 2, 159);
+      ctx.globalAlpha = Math.min(1, gameState.sabotageTimer * 2);
+      ctx.fillStyle = 'rgba(244,63,94,0.95)';
+      ctx.beginPath(); ctx.roundRect(36, 128, VW - 72, 46, 16); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(gameState.sabotageText, VW / 2, 158);
       ctx.restore();
     }
 
-    // Round transition banner
     if (gameState.bannerTimer > 0) {
       ctx.save();
       ctx.fillStyle = 'rgba(15,23,42,0.88)';
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(24, 290, VW - 48, 70, 18); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fef08a';
-      ctx.font = '900 22px system-ui';
-      ctx.textAlign = 'center';
+      ctx.font = '900 22px system-ui'; ctx.textAlign = 'center';
       ctx.fillText(gameState.bannerText, VW / 2, 333);
       ctx.restore();
     }
 
-    // Red flash & Jump scare
     if (gameState.scareTimer > 0) {
       drawJumpScare();
     } else if (gameState.flashTimer > 0) {
@@ -1533,7 +1489,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   $('btn-create').addEventListener('click', () => { unlockAudio(); startHost(); });
   $('btn-join-nav').addEventListener('click', () => {
     unlockAudio();
-    $('join-status').textContent = 'Ask Pawpaw for the 4-character code';
+    $('join-status').textContent = 'Type the 4-character code to auto-join';
     $('join-status').className = 'status';
     showScreen('join');
     setTimeout(() => $('join-input').focus(), 100);
@@ -1547,10 +1503,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(() => {
         $('btn-copy').textContent = 'COPIED!';
-        setTimeout(() => $('btn-copy').textContent = 'COPY LINK', 1500);
+        setTimeout(() => $('btn-copy').textContent = 'COPY', 1500);
       }).catch(() => fallbackCopy(link));
-    } else {
-      fallbackCopy(link);
+    } else fallbackCopy(link);
+  });
+
+  $('btn-share').addEventListener('click', () => {
+    const link = $('host-link').textContent;
+    if (navigator.share) {
+      navigator.share({ title: '9 LIVES — ZOMBIE DUEL', text: 'Challenge me! Code: ' + roomCode, url: link }).catch(() => {});
     }
   });
 
@@ -1559,11 +1520,16 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ta.value = text; document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); $('btn-copy').textContent = 'COPIED!'; } catch (_) {}
     document.body.removeChild(ta);
-    setTimeout(() => $('btn-copy').textContent = 'COPY LINK', 1500);
+    setTimeout(() => $('btn-copy').textContent = 'COPY', 1500);
   }
 
   $('join-input').addEventListener('input', e => {
-    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    e.target.value = val;
+    if (val.length === 4 && !$('btn-join-go').disabled) {
+      unlockAudio();
+      startGuest(val);
+    }
   });
   $('join-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { unlockAudio(); startGuest($('join-input').value); }
@@ -1585,12 +1551,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   $('btn-retry-now').addEventListener('click', () => {
     unlockAudio();
     if (role === 'guest') connectToHost();
-    else if (peer && peer.disconnected && !peer.destroyed) {
-      try { peer.reconnect(); } catch (_) {}
-    }
+    else if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
   });
 
-  // One-tap gameplay control anywhere on screen
   $('game-screen').addEventListener('pointerdown', e => {
     if (e.target.id === 'mute-btn') return;
     e.preventDefault();
@@ -1607,10 +1570,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     }
   }, { passive: false });
 
-  // Prevent iOS pinch/double-tap zoom
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 
-  // Auto-join if ?room=XXXX is present in URL
   const urlRoom = new URLSearchParams(location.search).get('room');
   if (urlRoom && urlRoom.trim().length >= 4) {
     showScreen('join');
