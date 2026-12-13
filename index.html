@@ -4,15 +4,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b1a">
 <title>9 LIVES — ZOMBIE DUEL</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- Relay transport: both phones talk through public MQTT servers, so it works on any Wi-Fi or mobile data -->
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.mqtt || document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"><\/script>');</script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>window.qrcode || document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#0a0b1a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #app{position:relative;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 25%,#2b1338,#080915 78%)}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;z-index:10}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));text-align:center;z-index:10;overflow-y:auto;touch-action:pan-y}
 .screen.active{display:flex}
-.card{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.card{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px;margin:auto 0}
 .badge{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.5);color:#fda4af;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
 h1{font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:900;letter-spacing:-.5px;text-shadow:0 4px 20px rgba(0,0,0,.6)}
 .accent{color:#fbbf24}
@@ -28,24 +33,28 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn-ghost{background:rgba(255,255,255,.1);color:#e2e8f0;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:700;border:1px solid rgba(255,255,255,.16)}
 .steps{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#cbd5e1;font-weight:600}
 .steps b{color:#fbbf24}
-.code-box{font-size:clamp(44px,13vw,60px);font-weight:900;letter-spacing:10px;padding:14px 20px 14px 30px;border-radius:20px;background:rgba(15,23,42,.85);border:2px solid #f43f5e;color:#fff;text-shadow:0 0 18px rgba(244,63,94,.5);width:100%}
-.link-row{width:100%;display:flex;gap:8px;align-items:center}
-.link-text{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 12px;font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.code-box{font-size:clamp(36px,11vw,52px);font-weight:900;letter-spacing:10px;padding:10px 20px 10px 30px;border-radius:20px;background:rgba(15,23,42,.85);border:2px solid #f43f5e;color:#fff;text-shadow:0 0 18px rgba(244,63,94,.5);width:100%}
+.qr-box{background:#fff;border-radius:18px;padding:8px;width:min(210px,56vw);aspect-ratio:1;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.qr-box svg{width:100%;height:100%;display:block}
+.hint{font-size:13px;color:#cbd5e1;font-weight:700;line-height:1.4;max-width:340px}
+.hint b{color:#fbbf24}
 .code-input{width:100%;font-size:38px;font-weight:900;letter-spacing:10px;text-align:center;text-transform:uppercase;padding:14px;border-radius:18px;border:2px solid #a855f7;background:rgba(15,23,42,.9);color:#fff;outline:none;user-select:text;-webkit-user-select:text}
 .code-input::placeholder{color:#475569;letter-spacing:6px}
-.status{font-size:14px;color:#94a3b8;font-weight:700;min-height:20px}
+.status{font-size:14px;color:#94a3b8;font-weight:700;min-height:20px;line-height:1.35}
 .status.err{color:#f87171}
 .status.ok{color:#4ade80}
 .ready-box{width:100%;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.ready-pill{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;font-size:16px;font-weight:900;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.45);color:#fecdd3}
-.role-banner{width:100%;padding:14px;border-radius:16px;font-size:18px;font-weight:900;background:rgba(251,191,36,.16);border:2px solid #fbbf24;color:#fef08a}
-#game-screen{padding:0;background:#070813}
+.ready-pill{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;font-size:16px;font-weight:900;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.5);color:#bbf7d0;transition:all .2s}
+.ready-pill.off{background:rgba(148,163,184,.1);border-color:rgba(148,163,184,.35);color:#94a3b8}
+.role-banner{width:100%;padding:12px;border-radius:16px;font-size:17px;font-weight:900;background:rgba(251,191,36,.16);border:2px solid #fbbf24;color:#fef08a}
+#game-screen{padding:0;background:#070813;overflow:hidden;touch-action:none;justify-content:center}
 #stage-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-#game-canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:400/720;background:#090b1a;box-shadow:0 0 40px rgba(0,0,0,.7)}
+#game-canvas{display:block;width:min(100vw,55.55dvh);height:auto;aspect-ratio:400/720;background:#090b1a;box-shadow:0 0 40px rgba(0,0,0,.7)}
 #mute-btn{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:40;width:42px;height:42px;border-radius:50%;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
-#role-footer{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(9,11,26,.82);border:1px solid rgba(255,255,255,.2);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.4px;white-space:nowrap;color:#fef08a;box-shadow:0 4px 16px rgba(0,0,0,.5)}
-#countdown-overlay,#reconnect-overlay{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,8,19,.82);backdrop-filter:blur(4px);padding:24px;text-align:center;gap:14px}
-#countdown-overlay.active,#reconnect-overlay.active{display:flex}
+#role-footer{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(9,11,26,.82);border:1px solid rgba(255,255,255,.2);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.4px;white-space:nowrap;color:#fef08a;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:opacity .6s ease}
+#role-footer.fade{opacity:0}
+#countdown-overlay{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,8,19,.82);backdrop-filter:blur(4px);padding:24px;text-align:center;gap:14px;pointer-events:none}
+#countdown-overlay.active{display:flex}
 #cd-num{font-size:110px;font-weight:900;color:#fbbf24;text-shadow:0 0 35px rgba(251,191,36,.6);line-height:1}
 #cd-role{font-size:20px;font-weight:900;color:#fff;background:rgba(255,255,255,.1);padding:10px 18px;border-radius:14px}
 .vs-grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -54,8 +63,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .vs-name{font-size:14px;font-weight:900;color:#cbd5e1}
 .vs-score{font-size:30px;font-weight:900;color:#fbbf24}
 .vs-meta{font-size:12px;font-weight:700;color:#94a3b8}
-.spinner{width:38px;height:38px;border:4px solid rgba(255,255,255,.2);border-top-color:#f43f5e;border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -65,17 +72,18 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- HOME / INSTRUCTIONS -->
   <section id="home-screen" class="screen active">
     <div class="card">
-      <div class="badge">⚔️ 1v1 • Competitive</div>
+      <div class="badge">⚔️ 1v1 • 2 Phones</div>
       <h1>9 LIVES<br><span class="accent">ZOMBIE DUEL</span></h1>
-      <p class="sub">2 players. 2 phones. Out-sing your rival, survive the zombies, and win the street!</p>
+      <p class="sub">Out-sing your rival, survive the zombies, and win the street!</p>
       <div class="btn-stack">
         <button id="btn-create" class="btn-big btn-primary">CREATE MATCH</button>
         <button id="btn-join-nav" class="btn-big btn-secondary">JOIN MATCH</button>
       </div>
       <div class="steps">
-        <div><b>1.</b> One player creates, rival joins with the code</div>
-        <div><b>2.</b> Tap to sing — 5-kill streaks send a zombie to your rival!</div>
-        <div><b>3.</b> Highest score at dawn or last cat standing wins</div>
+        <div><b>1.</b> One phone taps <b>CREATE</b>. The other phone scans the QR code or opens the invite link.</div>
+        <div><b>2.</b> Tap <b>anywhere</b> to sing at the zombies in your lane. 5 in a row sends a zombie to your rival!</div>
+        <div><b>3.</b> Highest score at dawn (60s) or last cat standing wins.</div>
+        <div>📶 Works on Wi-Fi or mobile data. The phones don't need the same network.</div>
       </div>
     </div>
   </section>
@@ -83,15 +91,14 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- HOST LOBBY -->
   <section id="host-screen" class="screen">
     <div class="card">
-      <div class="badge">Match Code</div>
-      <div id="host-code" class="code-box">----</div>
-      <div class="link-row">
-        <div id="host-link" class="link-text">Generating link...</div>
-        <button id="btn-copy" class="btn-ghost">COPY</button>
-        <button id="btn-share" class="btn-ghost" style="display:none">SHARE</button>
-      </div>
-      <div class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!</div>
-      <div id="host-status" class="status">Opening match...</div>
+      <div class="badge">Invite your rival</div>
+      <div id="host-code" class="code-box">····</div>
+      <div id="qr-box" class="qr-box"></div>
+      <div class="hint" id="qr-hint">Rival: point your <b>phone camera</b> at this QR code and open the link. It joins automatically.</div>
+      <button id="btn-share" class="btn-big btn-secondary">📤 SEND INVITE LINK</button>
+      <div class="hint">Or the rival taps <b>JOIN MATCH</b> and types the code.</div>
+      <div class="role-banner">YOU ARE PAWPAW 🐈‍⬛</div>
+      <div id="host-status" class="status">Connecting to game server...</div>
       <button id="btn-host-back" class="btn-ghost">← BACK</button>
     </div>
   </section>
@@ -99,11 +106,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   <!-- JOIN LOBBY -->
   <section id="join-screen" class="screen">
     <div class="card">
-      <div class="badge">Challenge Rival</div>
+      <div class="badge">Join your rival</div>
       <h1>ENTER CODE</h1>
-      <input id="join-input" class="code-input" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="AB12">
+      <input id="join-input" class="code-input" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="AB12" inputmode="text">
       <button id="btn-join-go" class="btn-big btn-secondary">JOIN</button>
-      <div id="join-status" class="status">Type the 4-character code to auto-join</div>
+      <div id="join-status" class="status">Type the 4-character code from your rival's screen</div>
+      <div class="hint">Tip: scanning the QR code on your rival's phone is even faster.</div>
       <button id="btn-join-back" class="btn-ghost">← BACK</button>
     </div>
   </section>
@@ -113,13 +121,13 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     <div class="card">
       <div class="badge">Rivals Connected!</div>
       <div class="ready-box">
-        <div class="ready-pill">🐈‍⬛ PAWPAW IS READY</div>
+        <div id="pill-0" class="ready-pill">🐈‍⬛ PAWPAW IS HERE</div>
         <div style="font-size:13px;font-weight:900;color:#fbbf24">VS</div>
-        <div class="ready-pill">🐱 NESS IS READY</div>
+        <div id="pill-1" class="ready-pill">🐱 NESS IS HERE</div>
       </div>
       <div id="ready-role" class="role-banner">YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!</div>
       <button id="btn-start" class="btn-big btn-start">START DUEL</button>
-      <div class="status">Either player can start the match!</div>
+      <div id="ready-status" class="status">Either player can start the match!</div>
     </div>
   </section>
 
@@ -128,7 +136,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     <div id="stage-wrap">
       <canvas id="game-canvas" width="400" height="720"></canvas>
     </div>
-    <div id="role-footer">YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!</div>
+    <div id="role-footer">YOU ARE PAWPAW 🐈‍⬛ — TAP ANYWHERE!</div>
   </section>
 
   <!-- END SCREEN -->
@@ -150,22 +158,15 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
         </div>
       </div>
       <button id="btn-again" class="btn-big btn-start">REMATCH</button>
-      <div id="end-status" class="status">Restarts for both phones together</div>
+      <div id="end-status" class="status">Restarts on both phones together</div>
+      <button id="btn-end-home" class="btn-ghost">LEAVE MATCH</button>
     </div>
   </section>
 
   <!-- COUNTDOWN OVERLAY -->
   <div id="countdown-overlay">
     <div id="cd-num">3</div>
-    <div id="cd-role">YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!</div>
-  </div>
-
-  <!-- RECONNECT OVERLAY -->
-  <div id="reconnect-overlay">
-    <div class="spinner"></div>
-    <h2 style="font-size:24px;font-weight:900">CONNECTION LOST — RECONNECTING…</h2>
-    <p id="reconn-msg" class="sub">Holding your match state. Stay on this screen.</p>
-    <button id="btn-retry-now" class="btn-ghost">RETRY NOW</button>
+    <div id="cd-role">YOU ARE PAWPAW 🐈‍⬛ — TAP ANYWHERE!</div>
   </div>
 </div>
 
@@ -173,29 +174,23 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 (() => {
   'use strict';
 
-  // --- CONSTANTS —
+  // --- CONSTANTS ---
   const VW = 400, VH = 720;
   const CAT_Y = 602, CAT_X = [108, 292];
   const LANE_X = [108, 292];
   const TOTAL_TIME = 60;
   const MAX_LIVES = 9;
-  const PEER_PREFIX = 'vbl002-';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const PAW_NOTES = [523, 587, 659, 784, 659, 880, 784, 659];
   const NESS_NOTES = [659, 784, 880, 1047, 880, 1175, 1047, 880];
-  const ICE_CFG = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' },
-      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-    ],
-    iceCandidatePoolSize: 4
-  };
+  // Two public relays at once: if one is slow or down, the other still carries the match.
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const TOPIC_ROOT = 'vbl48acde/zduel/v2';
+  const STATE_EVERY_MS = 125;   // how often each phone shares its lane with the rival
+  const RIVAL_TIMEOUT_MS = 4500;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
 
-  // --- DOM —
+  // --- DOM ---
   const $ = id => document.getElementById(id);
   const screens = {
     home: $('home-screen'),
@@ -206,11 +201,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     end: $('end-screen')
   };
   const canvas = $('game-canvas');
+  canvas.width = VW * DPR;
+  canvas.height = VH * DPR;
   const ctx = canvas.getContext('2d');
 
-  if (navigator.share) $('btn-share').style.display = 'inline-block';
-
-  // --- AUDIO (WebAudio Only) —
+  // --- AUDIO (WebAudio Only) ---
   let audioCtx = null, muted = false;
   let noteIdx = [0, 0];
 
@@ -359,17 +354,41 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     });
   }
 
-  // --- NETWORKING (PeerJS with JSON serialization + TURN + Auto-Retry) —
-  let role = null; // 'host' | 'guest'
-  let myIdx = 0;   // 0 = Pawpaw, 1 = Ness
+  function buzz(pattern) {
+    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (_) {} }
+  }
+
+  // --- KEEP SCREEN AWAKE ---
+  let wakeLock = null, wantAwake = false;
+  async function keepAwake(on) {
+    wantAwake = on;
+    try {
+      if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && wantAwake) keepAwake(true);
+  });
+
+  // --- NETWORKING (relay through two public MQTT servers, de-duplicated) ---
+  let role = null;     // 'host' | 'guest'
+  let myIdx = 0;       // 0 = Pawpaw (host), 1 = Ness (guest)
+  let rivalIdx = 1;
   let roomCode = '';
-  let peer = null;
-  let conn = null;
-  let connected = false;
-  let lastRx = 0;
-  let reconnTimer = null;
-  let hbInterval = null;
-  let joinAttempts = 0;
+  let clients = [];
+  let netStartedAt = 0;
+  let rivalSeen = 0;
+  let rivalStateN = -1, rivalSid = '';
+  let resendTimers = [];
+  const SID = Math.random().toString(36).slice(2, 8);
+  let msgN = 0;
+  const seen = new Map();
 
   function genCode() {
     let s = '';
@@ -377,225 +396,117 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     return s;
   }
 
-  function cleanupNet() {
-    clearTimeout(reconnTimer);
-    clearInterval(hbInterval);
-    if (conn) { try { conn.close(); } catch (_) {} conn = null; }
-    if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
-    connected = false;
-    joinAttempts = 0;
-    $('reconnect-overlay').classList.remove('active');
-    $('btn-join-go').disabled = false;
+  function topicFor(r) { return `${TOPIC_ROOT}/${roomCode}/${r === 'host' ? 'h' : 'g'}`; }
+  function brokerUp() { return clients.some(c => c.connected); }
+  function rivalOnline() { return rivalSeen > 0 && performance.now() - rivalSeen < RIVAL_TIMEOUT_MS; }
+
+  function netConnect() {
+    netDisconnect();
+    netStartedAt = performance.now();
+    if (!window.mqtt) return;
+    const inTopic = topicFor(role === 'host' ? 'guest' : 'host');
+    BROKERS.forEach(url => {
+      let c;
+      try {
+        c = window.mqtt.connect(url, {
+          clientId: 'zd_' + SID + '_' + Math.random().toString(36).slice(2, 6),
+          clean: true, keepalive: 15, reconnectPeriod: 1500, connectTimeout: 8000,
+          queueQoSZero: false, resubscribe: true
+        });
+      } catch (_) { return; }
+      c.on('connect', () => { c.subscribe(inTopic, { qos: 0 }); sendPresence(); });
+      c.on('message', (t, payload) => {
+        let m;
+        try { m = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload)); } catch (_) { return; }
+        onNetMessage(m);
+      });
+      c.on('error', () => {});
+      clients.push(c);
+    });
   }
 
-  function sendMsg(obj) {
-    if (conn && conn.open) {
-      try { conn.send(obj); } catch (_) {}
+  function netDisconnect() {
+    resendTimers.forEach(t => clearTimeout(t));
+    resendTimers = [];
+    clients.forEach(c => { try { c.end(true); } catch (_) {} });
+    clients = [];
+    rivalSeen = 0;
+    rivalStateN = -1;
+  }
+
+  function publishRaw(s) {
+    const topic = topicFor(role);
+    clients.forEach(c => {
+      if (c.connected) { try { c.publish(topic, s, { qos: 0 }); } catch (_) {} }
+    });
+  }
+
+  function send(obj) {
+    obj.i = SID + '.' + (++msgN);
+    publishRaw(JSON.stringify(obj));
+  }
+
+  // Important messages are repeated a few times with the same id; the receiver keeps only the first.
+  function sendSure(obj, times = 5, gap = 600) {
+    obj.i = SID + '.' + (++msgN);
+    const s = JSON.stringify(obj);
+    publishRaw(s);
+    for (let k = 1; k < times; k++) resendTimers.push(setTimeout(() => publishRaw(s), k * gap));
+  }
+
+  function sendPresence() {
+    if (role) send({ t: 'p', ph: gameState.phase });
+  }
+
+  function onNetMessage(m) {
+    if (!m || typeof m !== 'object' || typeof m.i !== 'string') return;
+    if (seen.has(m.i)) return;
+    seen.set(m.i, 1);
+    if (seen.size > 900) {
+      const it = seen.keys();
+      for (let k = 0; k < 450; k++) seen.delete(it.next().value);
     }
+    const wasOnline = rivalOnline();
+    rivalSeen = performance.now();
+    if (!wasOnline) onRivalAppeared();
+    handleMessage(m);
   }
 
-  function startHeartbeat() {
-    clearInterval(hbInterval);
-    lastRx = performance.now();
-    hbInterval = setInterval(() => {
-      if (!connected) return;
-      if (role === 'guest' || gameState.phase !== 'playing') sendMsg({ t: 'p' });
-      if (performance.now() - lastRx > 5500) handleDisconnect();
-    }, 1500);
-  }
-
-  function startHost() {
-    cleanupNet();
-    role = 'host';
-    myIdx = 0;
-    roomCode = genCode();
-    $('host-code').textContent = '….';
-    const url = location.origin + location.pathname + '?room=' + roomCode;
-    $('host-link').textContent = url;
-    $('host-status').textContent = 'Opening match on server…';
-    $('host-status').className = 'status';
-    showScreen('host');
-
-    peer = new Peer(PEER_PREFIX + roomCode, { config: ICE_CFG, debug: 0 });
-    peer.on('open', () => {
-      $('host-code').textContent = roomCode;
-      $('host-status').textContent = 'Match open! Waiting for Ness…';
-      $('host-status').className = 'status ok';
-    });
-    peer.on('connection', c => {
-      if (conn && conn.open && conn !== c) { try { conn.close(); } catch (_) {} }
-      conn = c;
-      $('host-status').textContent = 'Ness found! Connecting…';
-      bindConnEvents(c);
-    });
-    peer.on('disconnected', () => {
-      if (peer && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
-    });
-    peer.on('error', err => {
-      if (err && err.type === 'unavailable-id') { startHost(); return; }
-      $('host-status').textContent = 'Network hiccup — retrying…';
-      $('host-status').className = 'status err';
-      if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
-        showReconnect('Reconnecting match signaling…');
-      }
-    });
-  }
-
-  function startGuest(code) {
-    const clean = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-    if (clean.length !== 4) {
-      $('join-status').textContent = 'Please enter a 4-character code.';
-      $('join-status').className = 'status err';
-      return;
-    }
-    cleanupNet();
-    role = 'guest';
-    myIdx = 1;
-    roomCode = clean;
-    joinAttempts = 0;
-    $('join-input').value = clean;
-    $('join-status').textContent = '1/3 Connecting to server…';
-    $('join-status').className = 'status';
-    $('btn-join-go').disabled = true;
-
-    peer = new Peer(undefined, { config: ICE_CFG, debug: 0 });
-    peer.on('open', () => {
-      $('join-status').textContent = '2/3 Finding match ' + roomCode + '…';
-      connectToHost();
-    });
-    peer.on('error', err => {
-      if (connected) return;
-      if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
-        showReconnect('Searching for Pawpaw…');
-        scheduleGuestReconnect();
-        return;
-      }
-      if (err && err.type === 'peer-unavailable' && joinAttempts < 6) {
-        joinAttempts++;
-        $('join-status').textContent = 'Waiting for match ' + roomCode + ' (retry ' + joinAttempts + '/6)…';
-        $('join-status').className = 'status';
-        clearTimeout(reconnTimer);
-        reconnTimer = setTimeout(connectToHost, 1600);
-      } else {
-        $('btn-join-go').disabled = false;
-        const msg = err && err.type === 'peer-unavailable'
-          ? 'Match ' + roomCode + ' not found. Check the code & tap JOIN!'
-          : 'Connection hiccup. Tap JOIN to retry.';
-        $('join-status').textContent = msg;
-        $('join-status').className = 'status err';
-      }
-    });
-  }
-
-  function connectToHost() {
-    if (!peer || peer.destroyed) { startGuest(roomCode); return; }
-    if (conn) { try { conn.close(); } catch (_) {} }
-    conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true, serialization: 'json' });
-    bindConnEvents(conn);
-
-    clearTimeout(reconnTimer);
-    reconnTimer = setTimeout(() => {
-      if (!connected) {
-        if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
-          scheduleGuestReconnect();
-        } else if (joinAttempts < 3) {
-          joinAttempts++;
-          $('join-status').textContent = '3/3 Handshaking (attempt ' + (joinAttempts + 1) + ')…';
-          connectToHost();
-        } else {
-          $('btn-join-go').disabled = false;
-          $('join-status').textContent = 'Timed out. Check code & tap JOIN.';
-          $('join-status').className = 'status err';
-        }
-      }
-    }, 6500);
-  }
-
-  function onChannelReady() {
-    if (connected) return;
-    clearTimeout(reconnTimer);
-    connected = true;
-    lastRx = performance.now();
-    $('btn-join-go').disabled = false;
-    $('reconnect-overlay').classList.remove('active');
-    startHeartbeat();
-    updateRoleLabels();
-    sendMsg({ t: 'hi' });
-
-    if (gameState.phase === 'playing') {
-      if (role === 'host') { gameState.paused = false; sendStateSnapshot(true); }
-      showScreen('game');
-    } else if (gameState.phase === 'ended') {
-      if (role === 'host') {
-        sendMsg({ t: 'over', w: gameState.winner, rsn: gameState.winReason, sc: gameState.score, k: gameState.kills, l: gameState.lives });
-      }
-      showScreen('end');
-    } else {
+  function onRivalAppeared() {
+    const ph = gameState.phase;
+    if (ph === 'hosting' || ph === 'joining') {
       gameState.phase = 'ready';
       showScreen('ready');
+      buzz([60, 40, 60]);
+      playBeep(true);
     }
   }
 
-  function bindConnEvents(c) {
-    if (c.open) onChannelReady();
-    c.on('open', () => onChannelReady());
-    c.on('data', data => {
-      lastRx = performance.now();
-      if (!connected) onChannelReady();
-      if (!data || typeof data !== 'object') return;
-      handleMessage(data);
-    });
-    c.on('close', () => handleDisconnect());
-    c.on('error', () => handleDisconnect());
-  }
-
-  function handleDisconnect() {
-    if (!connected && gameState.phase !== 'playing') return;
-    connected = false;
-    if (gameState.phase === 'playing' || gameState.phase === 'countdown' || gameState.phase === 'ready' || gameState.phase === 'ended') {
-      if (role === 'host') {
-        gameState.paused = true;
-        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
-        showReconnect('Waiting for Ness to reconnect to match ' + roomCode + '…');
-      } else {
-        showReconnect('Reconnecting to match ' + roomCode + '…');
-        scheduleGuestReconnect();
-      }
-    }
-  }
-
-  function showReconnect(msg) {
-    $('reconn-msg').textContent = msg;
-    $('reconnect-overlay').classList.add('active');
-  }
-
-  function scheduleGuestReconnect() {
-    clearTimeout(reconnTimer);
-    reconnTimer = setTimeout(() => {
-      if (!connected && role === 'guest') {
-        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
-        connectToHost();
-      }
-    }, 2000);
-  }
-
-  // --- GAME STATE (1v1 COMPETITIVE) —
+  // --- GAME STATE (each phone runs its own lane; the rival's lane is mirrored from the network) ---
   const gameState = {
-    phase: 'home',
-    paused: false,
+    phase: 'home', // home | hosting | joining | ready | countdown | playing | waiting | ended
+    matchNo: 0,
+    elapsed: 0,
     timeLeft: TOTAL_TIME,
     round: 1,
     lives: [MAX_LIVES, MAX_LIVES],
     score: [0, 0],
     kills: [0, 0],
-    streak: [0, 0],
-    winner: -1, // 0=Pawpaw, 1=Ness, -1=Draw
+    streak: 0,
+    winner: -1,
     winReason: '',
-    zombies: [],
+    zombies: [],       // my lane (this phone is the boss of it)
+    rivalZ: [],        // rival's lane (copied from their phone)
+    rivalLastState: 0,
+    schedule: [],
+    schedIdx: 0,
     nextZId: 1,
-    spawnTimer: 0.7,
-    lastTapTime: [0, 0],
-    lastSync: 0,
+    lastTapTime: 0,
+    lastSent: 0,
+    outbox: [],
+    rivalFinal: null,
+    myFinalSent: false,
+    waitText: '',
     notes: [],
     particles: [],
     popups: [],
@@ -608,6 +519,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     shakeTimer: 0,
     flashTimer: 0
   };
+  let matchTimers = [];
+  function clearMatchTimers() { matchTimers.forEach(t => clearTimeout(t)); matchTimers = []; }
 
   function showScreen(name) {
     Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
@@ -615,116 +528,144 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
   function updateRoleLabels() {
     const readyTxt = myIdx === 0 ? 'YOU ARE PAWPAW 🐈‍⬛ — BEAT NESS!' : 'YOU ARE NESS 🐱 — BEAT PAWPAW!';
-    const footTxt = myIdx === 0 ? 'YOU ARE PAWPAW 🐈‍⬛ — TAP TO SING!' : 'YOU ARE NESS 🐱 — TAP TO SING!';
+    const footTxt = myIdx === 0 ? 'YOU ARE PAWPAW 🐈‍⬛ — TAP ANYWHERE!' : 'YOU ARE NESS 🐱 — TAP ANYWHERE!';
     $('ready-role').textContent = readyTxt;
     $('role-footer').textContent = footTxt;
     $('cd-role').textContent = footTxt;
   }
 
-  // --- PROTOCOL HANDLER —
+  // Seeded random so both phones get the exact same zombie waves.
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildSchedule(seed) {
+    const rnd = mulberry32(seed);
+    const list = [];
+    let t = 0.6;
+    while (t < TOTAL_TIME - 1.2) {
+      const r = t < 20 ? 1 : (t < 40 ? 2 : 3);
+      let type = 0, hp = 1, spd = 76 + rnd() * 14;
+      const roll = rnd();
+      if (r === 1) {
+        if (roll < 0.08) { type = 3; spd = 95; }
+      } else if (r === 2) {
+        if (roll < 0.10) { type = 3; spd = 112; }
+        else if (roll < 0.42) { type = 1; hp = 2; spd = 78; }
+        else { type = 0; spd = 100; }
+      } else {
+        if (roll < 0.11) { type = 3; spd = 135; }
+        else if (roll < 0.36) { type = 1; hp = 2; spd = 94; }
+        else if (roll < 0.72) { type = 2; spd = 156; }
+        else { type = 0; spd = 122; }
+      }
+      list.push({ t, type, hp, spd, jitter: (rnd() - 0.5) * 60 });
+      const base = r === 1 ? 1.85 : (r === 2 ? 1.32 : 0.98);
+      t += base * (0.85 + rnd() * 0.3);
+    }
+    return list;
+  }
+
+  // --- PROTOCOL HANDLER ---
   function handleMessage(m) {
     switch (m.t) {
       case 'p':
-      case 'hi': break;
+        break;
       case 'start':
-      case 'again':
-        if (role === 'host') hostStartCountdown();
+        if (role === 'host' && (gameState.phase === 'ready' || gameState.phase === 'ended')) hostGo();
         break;
-      case 'cd':
-        showCountdown(m.n);
+      case 'go':
+        if (role === 'guest' && m.mn !== gameState.matchNo) beginMatch(m.seed, m.mn);
         break;
-      case 'tap':
-        if (role === 'host' && gameState.phase === 'playing' && !gameState.paused) {
-          hostHandleTap(1);
+      case 'st':
+        if (m.mn === gameState.matchNo) applyRivalState(m);
+        break;
+      case 'sab':
+        if (m.mn === gameState.matchNo && gameState.phase === 'playing') receiveSabotage();
+        break;
+      case 'fin':
+        if (m.mn === gameState.matchNo) {
+          gameState.rivalFinal = m.f;
+          if (role === 'host') hostTryFinish();
         }
         break;
-      case 's':
-        if (role === 'guest') applyHostSnapshot(m);
-        break;
-      case 'sing':
-        if (role === 'guest') triggerSingVisual(m.p, m.tx, m.ty);
-        break;
-      case 'kill':
-        if (role === 'guest') triggerKillVisual(m.p, m.x, m.y, m.pts, !!m.gold, !!m.sab);
-        break;
-      case 'shld':
-        if (role === 'guest') triggerShieldVisual(m.x, m.y);
-        break;
-      case 'hit':
-        if (role === 'guest') {
-          gameState.lives = m.l;
-          triggerHitFeedback(m.p);
-        }
-        break;
-      case 'rnd':
-        if (role === 'guest') {
-          gameState.round = m.r;
-          triggerRoundBanner(m.r);
+      case 'ko':
+        if (m.mn === gameState.matchNo) {
+          gameState.rivalFinal = m.f;
+          if (role === 'host' && (gameState.phase === 'playing' || gameState.phase === 'waiting' || gameState.phase === 'countdown')) {
+            hostFinish(myIdx, '💥 KNOCKOUT!');
+          }
         }
         break;
       case 'over':
-        if (role === 'guest') {
+        if (role === 'guest' && m.mn === gameState.matchNo && gameState.phase !== 'ended') {
           showEndScreen(m.w, m.rsn, m.sc, m.k, m.l);
         }
         break;
     }
   }
 
-  // --- COUNTDOWN & START —
-  let cdTimers = [];
-  function clearCdTimers() { cdTimers.forEach(t => clearTimeout(t)); cdTimers = []; }
+  // --- MATCH FLOW ---
+  function hostGo() {
+    if (!rivalOnline()) return;
+    const mn = gameState.matchNo + 1;
+    const seed = (Math.random() * 2147483647) | 0;
+    sendSure({ t: 'go', seed, mn }, 5, 500);
+    beginMatch(seed, mn);
+  }
 
-  function hostStartCountdown() {
-    if (gameState.phase === 'countdown') return;
-    clearCdTimers();
+  function beginMatch(seed, mn) {
+    clearMatchTimers();
     resetGameData();
+    gameState.matchNo = mn;
+    gameState.schedule = buildSchedule(seed);
     gameState.phase = 'countdown';
+    updateRoleLabels();
+    $('role-footer').classList.remove('fade');
+    showScreen('game');
+    keepAwake(true);
     [3, 2, 1].forEach((n, idx) => {
-      cdTimers.push(setTimeout(() => {
-        sendMsg({ t: 'cd', n });
-        showCountdown(n);
-      }, idx * 850));
+      matchTimers.push(setTimeout(() => showCountdown(n), idx * 850));
     });
-    cdTimers.push(setTimeout(() => {
+    matchTimers.push(setTimeout(() => {
       $('countdown-overlay').classList.remove('active');
       gameState.phase = 'playing';
-      gameState.paused = !connected;
-      showScreen('game');
       playBeep(true);
-      sendStateSnapshot(true);
     }, 2550));
+    matchTimers.push(setTimeout(() => $('role-footer').classList.add('fade'), 5200));
   }
 
   function showCountdown(n) {
-    gameState.phase = 'countdown';
     $('countdown-overlay').classList.add('active');
     $('cd-num').textContent = n;
-    showScreen('game');
     playBeep(false);
-    if (n === 1) {
-      setTimeout(() => {
-        if (role === 'guest' && gameState.phase === 'countdown') {
-          $('countdown-overlay').classList.remove('active');
-          gameState.phase = 'playing';
-          playBeep(true);
-        }
-      }, 850);
-    }
   }
 
   function resetGameData() {
-    gameState.paused = false;
+    gameState.elapsed = 0;
     gameState.timeLeft = TOTAL_TIME;
     gameState.round = 1;
     gameState.lives = [MAX_LIVES, MAX_LIVES];
     gameState.score = [0, 0];
     gameState.kills = [0, 0];
-    gameState.streak = [0, 0];
+    gameState.streak = 0;
     gameState.winner = -1;
     gameState.winReason = '';
     gameState.zombies = [];
+    gameState.rivalZ = [];
+    gameState.rivalLastState = 0;
+    gameState.schedIdx = 0;
     gameState.nextZId = 1;
-    gameState.spawnTimer = 0.6;
+    gameState.lastSent = 0;
+    gameState.outbox = [];
+    gameState.rivalFinal = null;
+    gameState.myFinalSent = false;
+    gameState.waitText = '';
     gameState.notes = [];
     gameState.particles = [];
     gameState.popups = [];
@@ -736,10 +677,90 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     gameState.scareTimer = 0;
     gameState.shakeTimer = 0;
     gameState.flashTimer = 0;
+    $('countdown-overlay').classList.remove('active');
     noteIdx = [0, 0];
+    rivalStateN = -1;
+  }
+
+  function myFinal() {
+    return { sc: gameState.score[myIdx], k: gameState.kills[myIdx], l: gameState.lives[myIdx] };
+  }
+
+  function applyRivalFinal() {
+    const f = gameState.rivalFinal;
+    if (!f) return;
+    gameState.score[rivalIdx] = f.sc;
+    gameState.kills[rivalIdx] = f.k;
+    gameState.lives[rivalIdx] = f.l;
+  }
+
+  function computeWinner() {
+    const s = gameState.score, l = gameState.lives;
+    if (s[0] > s[1]) return 0;
+    if (s[1] > s[0]) return 1;
+    if (l[0] > l[1]) return 0;
+    if (l[1] > l[0]) return 1;
+    return -1;
+  }
+
+  function onMyTimeUp() {
+    gameState.phase = 'waiting';
+    gameState.waitText = "TIME'S UP!";
+    gameState.myFinalSent = true;
+    sendSure({ t: 'fin', mn: gameState.matchNo, f: myFinal() }, 6, 600);
+    const mn = gameState.matchNo;
+    if (role === 'host') {
+      hostTryFinish();
+      matchTimers.push(setTimeout(() => {
+        if (gameState.matchNo === mn && gameState.phase === 'waiting') hostFinish(null, '🌅 DAWN SCORE');
+      }, 6000));
+    } else {
+      matchTimers.push(setTimeout(() => {
+        if (gameState.matchNo === mn && gameState.phase === 'waiting') localFinish(null, '🌅 DAWN SCORE');
+      }, 9000));
+    }
+  }
+
+  function onMyKO() {
+    gameState.phase = 'waiting';
+    gameState.waitText = 'KNOCKED OUT!';
+    sendSure({ t: 'ko', mn: gameState.matchNo, f: myFinal() }, 6, 600);
+    if (role === 'host') {
+      hostFinish(rivalIdx, '💥 KNOCKOUT!');
+    } else {
+      const mn = gameState.matchNo;
+      matchTimers.push(setTimeout(() => {
+        if (gameState.matchNo === mn && gameState.phase === 'waiting') localFinish(rivalIdx, '💥 KNOCKOUT!');
+      }, 7000));
+    }
+  }
+
+  function hostTryFinish() {
+    if (gameState.phase === 'waiting' && gameState.myFinalSent && gameState.rivalFinal) {
+      hostFinish(null, '🌅 DAWN SCORE');
+    }
+  }
+
+  // winner: 0 | 1 | -1, or null to decide by score
+  function hostFinish(winner, reason) {
+    if (gameState.phase === 'ended') return;
+    applyRivalFinal();
+    const w = winner === null ? computeWinner() : winner;
+    const sc = gameState.score.slice(), k = gameState.kills.slice(), l = gameState.lives.slice();
+    sendSure({ t: 'over', mn: gameState.matchNo, w, rsn: reason, sc, k, l }, 6, 600);
+    showEndScreen(w, reason, sc, k, l);
+  }
+
+  // Guest only, if Pawpaw's phone never answers.
+  function localFinish(winner, reason) {
+    if (gameState.phase === 'ended') return;
+    applyRivalFinal();
+    const w = winner === null ? computeWinner() : winner;
+    showEndScreen(w, reason + ' 📶', gameState.score.slice(), gameState.kills.slice(), gameState.lives.slice());
   }
 
   function showEndScreen(winner, reason, scores, kills, lives) {
+    clearMatchTimers();
     gameState.phase = 'ended';
     gameState.winner = winner;
     gameState.winReason = reason;
@@ -766,26 +787,49 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
     showScreen('end');
     playEndFanfare(iWon || isDraw);
+    buzz(iWon ? [80, 50, 80, 50, 160] : [220]);
   }
 
-  // --- HOST LOGIC —
-  function hostHandleTap(p) {
+  // --- MY LANE ---
+  function spawnMine(w) {
+    gameState.zombies.push({
+      id: gameState.nextZId++,
+      type: w.type, lane: myIdx,
+      x: LANE_X[myIdx] + (myIdx === 0 ? w.jitter : -w.jitter),
+      y: 74, hp: w.hp, maxHp: w.hp, spd: w.spd,
+      wob: Math.random() * Math.PI * 2
+    });
+  }
+
+  function receiveSabotage() {
+    const jx = (Math.random() - 0.5) * 56;
+    gameState.zombies.push({
+      id: gameState.nextZId++,
+      type: 2, lane: myIdx, x: LANE_X[myIdx] + jx, y: 74,
+      hp: 1, maxHp: 1, spd: 162, wob: Math.random() * Math.PI * 2
+    });
+    gameState.sabotageText = '⚠️ RIVAL SENT A ZOMBIE!';
+    gameState.sabotageTimer = 1.15;
+    playSabotageSound();
+    buzz(60);
+  }
+
+  function handleTap() {
+    const p = myIdx;
     const now = performance.now();
-    if (now - gameState.lastTapTime[p] < 130) return;
-    gameState.lastTapTime[p] = now;
+    if (now - gameState.lastTapTime < 110) return;
+    gameState.lastTapTime = now;
 
     let target = null;
     for (let i = 0; i < gameState.zombies.length; i++) {
       const z = gameState.zombies[i];
-      if (z.lane === p && z.y > 40) {
-        if (!target || z.y > target.y) target = z;
-      }
+      if (z.y > 40 && (!target || z.y > target.y)) target = z;
     }
 
     const tx = target ? target.x : LANE_X[p];
     const ty = target ? target.y : 220;
     triggerSingVisual(p, tx, ty);
-    sendMsg({ t: 'sing', p, tx: Math.round(tx), ty: Math.round(ty) });
+    gameState.outbox.push(['n', Math.round(tx), Math.round(ty)]);
 
     if (!target) return;
 
@@ -793,7 +837,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     if (target.hp > 0) {
       target.y = Math.max(70, target.y - 22);
       triggerShieldVisual(target.x, target.y);
-      sendMsg({ t: 'shld', x: Math.round(target.x), y: Math.round(target.y) });
+      gameState.outbox.push(['s', Math.round(target.x), Math.round(target.y)]);
       return;
     }
 
@@ -803,194 +847,131 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     const isGold = target.type === 3;
     let pts = target.type === 1 ? 25 : (target.type === 2 ? 20 : (isGold ? 50 : 10));
     gameState.kills[p] += 1;
-    gameState.streak[p] += 1;
-    if (isGold && gameState.lives[p] < MAX_LIVES) {
-      gameState.lives[p] += 1;
-    }
+    gameState.streak += 1;
+    if (isGold && gameState.lives[p] < MAX_LIVES) gameState.lives[p] += 1;
 
-    // 5-kill streak sends a fast Sabotage Zombie to rival!
+    // 5-kill streak sends a fast Sabotage Zombie to the rival!
     let sab = false;
-    if (gameState.streak[p] >= 5) {
-      gameState.streak[p] = 0;
+    if (gameState.streak >= 5) {
+      gameState.streak = 0;
       sab = true;
       pts += 15;
-      const rival = 1 - p;
-      const jx = (Math.random() - 0.5) * 56;
-      gameState.zombies.push({
-        id: gameState.nextZId++,
-        type: 2, lane: rival, x: LANE_X[rival] + jx, y: 74,
-        hp: 1, maxHp: 1, spd: 162, wob: Math.random() * Math.PI * 2, targetY: 74
-      });
+      sendSure({ t: 'sab', mn: gameState.matchNo }, 3, 400);
     }
 
     gameState.score[p] += pts;
     triggerKillVisual(p, target.x, target.y, pts, isGold, sab);
-    sendMsg({
-      t: 'kill', p,
-      x: Math.round(target.x), y: Math.round(target.y),
-      pts, gold: isGold ? 1 : 0, sab: sab ? 1 : 0
-    });
+    gameState.outbox.push(['k', Math.round(target.x), Math.round(target.y), pts, isGold ? 1 : 0]);
   }
 
-  function spawnMirroredWave() {
-    const r = gameState.round;
-    let type = 0, hp = 1, spd = 76 + Math.random() * 14;
-    const roll = Math.random();
-    if (r === 1) {
-      if (roll < 0.08) { type = 3; spd = 95; }
-    } else if (r === 2) {
-      if (roll < 0.10) { type = 3; spd = 112; }
-      else if (roll < 0.42) { type = 1; hp = 2; spd = 78; }
-      else { type = 0; spd = 100; }
-    } else {
-      if (roll < 0.11) { type = 3; spd = 135; }
-      else if (roll < 0.36) { type = 1; hp = 2; spd = 94; }
-      else if (roll < 0.72) { type = 2; spd = 156; }
-      else { type = 0; spd = 122; }
-    }
-
-    const jitter = (Math.random() - 0.5) * 60;
-    [0, 1].forEach(lane => {
-      gameState.zombies.push({
-        id: gameState.nextZId++,
-        type, lane,
-        x: LANE_X[lane] + (lane === 0 ? jitter : -jitter),
-        y: 74, hp, maxHp: hp, spd,
-        wob: Math.random() * Math.PI * 2,
-        targetY: 74
-      });
-    });
-  }
-
-  function finishMatch(winner, reason) {
-    sendMsg({ t: 'over', w: winner, rsn: reason, sc: gameState.score, k: gameState.kills, l: gameState.lives });
-    showEndScreen(winner, reason, gameState.score, gameState.kills, gameState.lives);
-  }
-
-  function updateHost(dt, now) {
-    if (gameState.paused) return;
-
-    gameState.timeLeft = Math.max(0, gameState.timeLeft - dt);
-    const elapsed = TOTAL_TIME - gameState.timeLeft;
-    const newRound = elapsed < 20 ? 1 : (elapsed < 40 ? 2 : 3);
-    if (newRound !== gameState.round) {
-      gameState.round = newRound;
+  function updateMine(dt, now) {
+    const gs = gameState;
+    gs.elapsed += dt;
+    gs.timeLeft = Math.max(0, TOTAL_TIME - gs.elapsed);
+    const newRound = gs.elapsed < 20 ? 1 : (gs.elapsed < 40 ? 2 : 3);
+    if (newRound !== gs.round) {
+      gs.round = newRound;
       triggerRoundBanner(newRound);
-      sendMsg({ t: 'rnd', r: newRound });
     }
 
-    gameState.spawnTimer -= dt;
-    if (gameState.spawnTimer <= 0 && gameState.timeLeft > 1.2) {
-      spawnMirroredWave();
-      const base = gameState.round === 1 ? 1.85 : (gameState.round === 2 ? 1.32 : 0.98);
-      gameState.spawnTimer = base * (0.85 + Math.random() * 0.3);
+    while (gs.schedIdx < gs.schedule.length && gs.schedule[gs.schedIdx].t <= gs.elapsed) {
+      spawnMine(gs.schedule[gs.schedIdx++]);
     }
 
-    for (let i = gameState.zombies.length - 1; i >= 0; i--) {
-      const z = gameState.zombies[i];
+    for (let i = gs.zombies.length - 1; i >= 0; i--) {
+      const z = gs.zombies[i];
       z.y += z.spd * dt;
       z.wob += dt * (z.type === 2 ? 12 : 6.5);
       if (z.y >= CAT_Y - 24) {
-        const victim = z.lane;
-        gameState.zombies.splice(i, 1);
-        gameState.lives[victim] = Math.max(0, gameState.lives[victim] - 1);
-        gameState.streak[victim] = 0;
-        triggerHitFeedback(victim);
-        sendMsg({ t: 'hit', p: victim, l: gameState.lives });
-        if (gameState.lives[victim] <= 0) {
-          finishMatch(1 - victim, '💥 KNOCKOUT!');
-          return;
-        }
+        gs.zombies.splice(i, 1);
+        gs.lives[myIdx] = Math.max(0, gs.lives[myIdx] - 1);
+        gs.streak = 0;
+        triggerHitFeedback(myIdx);
+        gs.outbox.push(['h']);
       }
     }
 
-    if (gameState.timeLeft <= 0) {
-      let winner = -1;
-      if (gameState.score[0] > gameState.score[1]) winner = 0;
-      else if (gameState.score[1] > gameState.score[0]) winner = 1;
-      else if (gameState.lives[0] > gameState.lives[1]) winner = 0;
-      else if (gameState.lives[1] > gameState.lives[0]) winner = 1;
-      finishMatch(winner, '🌅 DAWN SCORE');
-      return;
-    }
+    if (now - gs.lastSent >= STATE_EVERY_MS) sendMyState(now);
 
-    if (now - gameState.lastSync >= 100) {
-      gameState.lastSync = now;
-      sendStateSnapshot(false);
-    }
+    if (gs.lives[myIdx] <= 0) { sendMyState(now); onMyKO(); return; }
+    if (gs.timeLeft <= 0) { sendMyState(now); onMyTimeUp(); }
   }
 
-  function sendStateSnapshot(force) {
-    if (!connected && !force) return;
-    const zs = gameState.zombies.map(z => [
-      z.id, z.type, z.lane,
-      Math.round(z.x), Math.round(z.y),
-      z.hp, z.maxHp, Math.round(z.spd)
-    ]);
-    sendMsg({
-      t: 's',
-      tm: Math.round(gameState.timeLeft * 10) / 10,
-      r: gameState.round,
-      l: gameState.lives,
-      sc: gameState.score,
-      k: gameState.kills,
-      z: zs
+  function sendMyState(now) {
+    const gs = gameState;
+    gs.lastSent = now;
+    send({
+      t: 'st', mn: gs.matchNo,
+      sc: gs.score[myIdx], k: gs.kills[myIdx], l: gs.lives[myIdx],
+      z: gs.zombies.map(z => [z.id, z.type, Math.round(z.x), Math.round(z.y), z.hp, z.maxHp, Math.round(z.spd)]),
+      e: gs.outbox.splice(0)
     });
   }
 
-  function applyHostSnapshot(m) {
-    if (gameState.phase === 'countdown' || gameState.phase === 'ready') {
-      $('countdown-overlay').classList.remove('active');
-      gameState.phase = 'playing';
-      showScreen('game');
-    }
-    gameState.timeLeft = m.tm;
-    gameState.round = m.r;
-    gameState.lives = m.l;
-    gameState.score = m.sc;
-    gameState.kills = m.k;
+  // --- RIVAL LANE ---
+  function applyRivalState(m) {
+    const parts = m.i.split('.');
+    const sid = parts[0], n = +parts[1];
+    if (sid === rivalSid && n <= rivalStateN) return; // older copy from the slower relay
+    rivalSid = sid;
+    rivalStateN = n;
 
-    const byId = new Map(gameState.zombies.map(z => [z.id, z]));
+    const gs = gameState;
+    gs.rivalLastState = performance.now();
+    gs.score[rivalIdx] = m.sc;
+    gs.kills[rivalIdx] = m.k;
+    gs.lives[rivalIdx] = m.l;
+
+    const byId = new Map(gs.rivalZ.map(z => [z.id, z]));
     const next = [];
     for (let i = 0; i < m.z.length; i++) {
       const a = m.z[i];
       const ex = byId.get(a[0]);
       if (ex) {
-        ex.x = a[3];
-        ex.targetY = a[4];
-        if (Math.abs(ex.y - a[4]) > 45) ex.y = a[4];
-        ex.hp = a[5];
-        ex.maxHp = a[6];
-        ex.spd = a[7];
+        ex.x = a[2];
+        ex.targetY = a[3];
+        if (Math.abs(ex.y - a[3]) > 45) ex.y = a[3];
+        ex.hp = a[4]; ex.maxHp = a[5]; ex.spd = a[6];
         next.push(ex);
       } else {
         next.push({
-          id: a[0], type: a[1], lane: a[2],
-          x: a[3], y: a[4], targetY: a[4],
-          hp: a[5], maxHp: a[6], spd: a[7],
+          id: a[0], type: a[1], lane: rivalIdx,
+          x: a[2], y: a[3], targetY: a[3],
+          hp: a[4], maxHp: a[5], spd: a[6],
           wob: Math.random() * Math.PI * 2
         });
       }
     }
-    gameState.zombies = next;
+    gs.rivalZ = next;
+
+    if (gs.phase !== 'playing' && gs.phase !== 'waiting') return;
+    (m.e || []).forEach(e => {
+      switch (e[0]) {
+        case 'n': triggerSingVisual(rivalIdx, e[1], e[2]); break;
+        case 's': triggerShieldVisual(e[1], e[2]); break;
+        case 'k': triggerKillVisual(rivalIdx, e[1], e[2], e[3], !!e[4], false); break;
+        case 'h': triggerHitFeedback(rivalIdx); break;
+      }
+    });
   }
 
-  function updateGuest(dt) {
-    for (let i = 0; i < gameState.zombies.length; i++) {
-      const z = gameState.zombies[i];
-      z.y += z.spd * dt;
-      if (z.targetY !== undefined) {
-        z.targetY += z.spd * dt;
-        z.y += (z.targetY - z.y) * Math.min(1, dt * 10);
-      }
+  function updateRival(dt) {
+    // If the rival's updates pause, freeze their lane instead of guessing.
+    const fresh = performance.now() - gameState.rivalLastState < 900;
+    for (let i = 0; i < gameState.rivalZ.length; i++) {
+      const z = gameState.rivalZ[i];
       z.wob += dt * (z.type === 2 ? 12 : 6.5);
+      if (!fresh) continue;
+      z.targetY = Math.min(CAT_Y - 24, z.targetY + z.spd * dt);
+      z.y = Math.min(CAT_Y - 24, z.y + z.spd * dt);
+      z.y += (z.targetY - z.y) * Math.min(1, dt * 10);
     }
   }
 
-  // --- VISUAL & AUDIO FX —
+  // --- VISUAL & AUDIO FX ---
   function triggerSingVisual(p, tx, ty) {
     gameState.catAnim[p] = 0.24;
-    playCatNote(p);
+    if (p === myIdx) playCatNote(p);
     gameState.notes.push({
       p, sx: CAT_X[p], sy: CAT_Y - 24, tx, ty,
       t: 0, dur: 0.14, glyph: Math.random() < 0.5 ? '♪' : '♫'
@@ -1008,9 +989,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     spawnBurst(x, y, col, isGold ? 20 : 13);
     const label = isGold ? `+${pts} +1♥` : `+${pts}`;
     gameState.popups.push({ x, y: y - 10, text: label, col: isGold ? '#fde047' : '#ffffff', life: 0.85, big: isGold });
-    if (isGold) playGoldSound();
+    if (isGold && p === myIdx) playGoldSound();
     if (sab) {
-      gameState.sabotageText = p === myIdx ? '⚡ SENT ZOMBIE TO RIVAL!' : '⚠️ RIVAL SENT A ZOMBIE!';
+      gameState.sabotageText = '⚡ SENT ZOMBIE TO RIVAL!';
       gameState.sabotageTimer = 1.15;
       playSabotageSound();
     }
@@ -1022,7 +1003,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       gameState.shakeTimer = 0.52;
       gameState.flashTimer = 0.48;
       playScareSound();
-      if (navigator.vibrate) { try { navigator.vibrate([120, 40, 180]); } catch (_) {} }
+      buzz([120, 40, 180]);
     } else {
       gameState.popups.push({ x: LANE_X[victim], y: CAT_Y - 50, text: 'RIVAL -1♥!', col: '#4ade80', life: 1.0, big: true });
     }
@@ -1073,7 +1054,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     }
   }
 
-  // --- RENDERING —
+  // --- RENDERING ---
   function lerp(a, b, t) { return a + (b - a) * t; }
   function lerpRGB(c1, c2, t) {
     return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
@@ -1138,8 +1119,14 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.fillRect(VW - 22, 215, 22, VH - 215);
 
     // Highlight player's own lane
-    ctx.fillStyle = myIdx === 0 ? 'rgba(139,92,246,0.09)' : 'rgba(236,72,153,0.09)';
+    ctx.fillStyle = myIdx === 0 ? 'rgba(139,92,246,0.12)' : 'rgba(236,72,153,0.12)';
     ctx.fillRect(myIdx === 0 ? 22 : VW / 2, 215, VW / 2 - 22, VH - 215);
+    ctx.font = '900 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(253,224,71,0.6)';
+    ctx.fillText('YOUR LANE', LANE_X[myIdx], 234);
+    ctx.fillStyle = 'rgba(148,163,184,0.5)';
+    ctx.fillText('RIVAL', LANE_X[rivalIdx], 234);
 
     // Solid competitive divider line
     ctx.strokeStyle = 'rgba(244,63,94,0.65)';
@@ -1306,7 +1293,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.textAlign = 'left';
     ctx.font = '900 12px system-ui';
     ctx.fillStyle = myIdx === 0 ? '#fde047' : '#c4b5fd';
-    ctx.fillText('🐈‍⬛ PAWPAW', 10, 18);
+    ctx.fillText(myIdx === 0 ? '🐈‍⬛ PAWPAW (YOU)' : '🐈‍⬛ PAWPAW', 10, 18);
     ctx.font = '900 15px system-ui';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(`${gameState.score[0]} pts`, 10, 36);
@@ -1327,7 +1314,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     ctx.textAlign = 'right';
     ctx.font = '900 12px system-ui';
     ctx.fillStyle = myIdx === 1 ? '#fde047' : '#f9a8d4';
-    ctx.fillText('NESS 🐱', VW - 56, 18);
+    ctx.fillText(myIdx === 1 ? '(YOU) NESS 🐱' : 'NESS 🐱', VW - 56, 18);
     ctx.font = '900 15px system-ui';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(`${gameState.score[1]} pts`, VW - 56, 36);
@@ -1342,6 +1329,27 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     pg.addColorStop(0, '#e11d48'); pg.addColorStop(0.5, '#f97316'); pg.addColorStop(1, '#fbbf24');
     ctx.fillStyle = pg;
     ctx.fillRect(0, 62, VW * prog, 4);
+
+    if ((gameState.phase === 'playing' || gameState.phase === 'waiting') && !rivalOnline()) {
+      ctx.fillStyle = 'rgba(15,23,42,0.85)';
+      ctx.beginPath(); ctx.roundRect(VW / 2 - 130, 74, 260, 26, 13); ctx.fill();
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '800 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('📶 Rival offline — keep playing!', VW / 2, 92);
+    }
+  }
+
+  function drawWaiting() {
+    ctx.fillStyle = 'rgba(7,8,19,0.72)';
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '900 34px system-ui';
+    ctx.fillText(gameState.waitText, VW / 2, VH / 2 - 20);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 16px system-ui';
+    ctx.fillText(role === 'host' ? "Waiting for Ness's final score..." : 'Waiting for the result...', VW / 2, VH / 2 + 18);
   }
 
   function drawJumpScare() {
@@ -1384,6 +1392,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
   }
 
   function render(now) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.save();
     if (gameState.shakeTimer > 0) {
       const mag = (gameState.shakeTimer / 0.52) * 14;
@@ -1393,7 +1402,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
     const prog = Math.min(1, Math.max(0, (TOTAL_TIME - gameState.timeLeft) / TOTAL_TIME));
     drawSkyAndStreet(prog, now);
 
-    const sorted = gameState.zombies.slice().sort((a, b) => a.y - b.y);
+    const sorted = gameState.zombies.concat(gameState.rivalZ).sort((a, b) => a.y - b.y);
     for (let i = 0; i < sorted.length; i++) drawZombie(sorted[i], now);
 
     for (let i = 0; i < gameState.notes.length; i++) {
@@ -1456,125 +1465,218 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
       ctx.fillRect(0, 0, VW, VH);
     }
 
+    if (gameState.phase === 'waiting') drawWaiting();
+
     drawHud();
     ctx.restore();
   }
 
-  // --- MAIN LOOP —
+  // --- MAIN LOOP ---
   let lastFrame = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
+    const ph = gameState.phase;
 
-    if (gameState.phase === 'playing') {
-      if (role === 'host') updateHost(dt, now);
-      else updateGuest(dt);
+    if (ph === 'playing' || ph === 'waiting') {
+      if (ph === 'playing') updateMine(dt, now);
+      updateRival(dt);
       updateFx(dt);
       render(now);
-    } else if (gameState.phase === 'countdown') {
+    } else if (ph === 'countdown') {
       render(now);
     }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 
-  // --- INPUT & EVENTS —
+  // --- LOBBY STATUS (presence + friendly messages) ---
+  let lastPresence = 0;
+  function setStatus(id, text, cls) {
+    const el = $(id);
+    if (el.textContent !== text) el.textContent = text;
+    el.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  setInterval(() => {
+    if (!role) return;
+    const now = performance.now();
+    const ph = gameState.phase;
+    const up = brokerUp();
+    const online = rivalOnline();
+    const waited = (now - netStartedAt) / 1000;
+
+    if (ph !== 'playing' && ph !== 'countdown' && now - lastPresence > 1200) {
+      lastPresence = now;
+      sendPresence();
+    }
+
+    if (!window.mqtt) {
+      const msg = "Couldn't load the game's connection code. Check your internet and reload the page.";
+      setStatus('host-status', msg, 'err');
+      setStatus('join-status', msg, 'err');
+      return;
+    }
+
+    if (ph === 'hosting') {
+      if (!up) setStatus('host-status', waited > 10 ? 'Still connecting... check your internet.' : 'Connecting to game server...', waited > 10 ? 'err' : '');
+      else setStatus('host-status', '✅ Match open! Waiting for your rival to join...', 'ok');
+    } else if (ph === 'joining') {
+      if (!up) setStatus('join-status', waited > 10 ? 'Still connecting... check your internet.' : '1/2 Connecting to game server...', waited > 10 ? 'err' : '');
+      else if (waited < 14) setStatus('join-status', `2/2 Looking for match ${roomCode}...`, '');
+      else setStatus('join-status', `Still looking for ${roomCode}... Is your rival's CREATE MATCH screen open? Double-check the code.`, 'err');
+    } else if (ph === 'ready') {
+      $('pill-' + rivalIdx).classList.toggle('off', !online);
+      $('pill-' + myIdx).classList.remove('off');
+      $('pill-' + rivalIdx).textContent = (rivalIdx === 0 ? '🐈‍⬛ PAWPAW ' : '🐱 NESS ') + (online ? 'IS HERE' : 'LEFT...');
+      $('pill-' + myIdx).textContent = (myIdx === 0 ? '🐈‍⬛ PAWPAW (YOU)' : '🐱 NESS (YOU)');
+      $('btn-start').disabled = !online;
+      if (!online) setStatus('ready-status', 'Rival disconnected. Waiting for them to come back...', 'err');
+      else if (!$('ready-status').dataset.asked) setStatus('ready-status', 'Either player can start the match!', '');
+    } else if (ph === 'ended') {
+      if (!online) setStatus('end-status', 'Rival disconnected. Waiting for them to come back...', 'err');
+      else if (!$('end-status').dataset.asked) setStatus('end-status', 'Restarts on both phones together', '');
+    }
+  }, 400);
+
+  // --- ENTER / LEAVE A MATCH ---
+  function startHost() {
+    role = 'host'; myIdx = 0; rivalIdx = 1;
+    roomCode = genCode();
+    gameState.phase = 'hosting';
+    gameState.matchNo = 0;
+    updateRoleLabels();
+    const url = location.origin + location.pathname + '?room=' + roomCode;
+    $('host-code').textContent = roomCode;
+    $('btn-share').dataset.url = url;
+    const box = $('qr-box');
+    box.innerHTML = '';
+    box.style.display = 'none';
+    $('qr-hint').style.display = 'none';
+    if (window.qrcode) {
+      try {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        box.style.display = 'flex';
+        $('qr-hint').style.display = '';
+      } catch (_) {}
+    }
+    setStatus('host-status', 'Connecting to game server...', '');
+    showScreen('host');
+    netConnect();
+    keepAwake(true);
+  }
+
+  function startGuest(code) {
+    const clean = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (clean.length !== 4) {
+      setStatus('join-status', 'Please enter the 4-character code.', 'err');
+      return;
+    }
+    role = 'guest'; myIdx = 1; rivalIdx = 0;
+    roomCode = clean;
+    gameState.phase = 'joining';
+    gameState.matchNo = 0;
+    updateRoleLabels();
+    $('join-input').value = clean;
+    $('join-input').blur();
+    setStatus('join-status', '1/2 Connecting to game server...', '');
+    showScreen('join');
+    netConnect();
+    keepAwake(true);
+  }
+
+  function leaveMatch() {
+    clearMatchTimers();
+    netDisconnect();
+    role = null;
+    gameState.phase = 'home';
+    keepAwake(false);
+    if (location.search) history.replaceState(null, '', location.pathname);
+    showScreen('home');
+  }
+
+  // --- INPUT & EVENTS ---
   $('mute-btn').addEventListener('click', e => {
     e.stopPropagation();
     unlockAudio();
     muted = !muted;
     $('mute-btn').textContent = muted ? '🔇' : '🔊';
   });
+  $('mute-btn').addEventListener('pointerdown', e => e.stopPropagation());
 
   $('btn-create').addEventListener('click', () => { unlockAudio(); startHost(); });
   $('btn-join-nav').addEventListener('click', () => {
     unlockAudio();
-    $('join-status').textContent = 'Type the 4-character code to auto-join';
-    $('join-status').className = 'status';
+    setStatus('join-status', "Type the 4-character code from your rival's screen", '');
+    $('join-input').value = '';
     showScreen('join');
     setTimeout(() => $('join-input').focus(), 100);
   });
 
-  $('btn-host-back').addEventListener('click', () => { cleanupNet(); gameState.phase = 'home'; showScreen('home'); });
-  $('btn-join-back').addEventListener('click', () => { cleanupNet(); gameState.phase = 'home'; showScreen('home'); });
-
-  $('btn-copy').addEventListener('click', () => {
-    const link = $('host-link').textContent;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link).then(() => {
-        $('btn-copy').textContent = 'COPIED!';
-        setTimeout(() => $('btn-copy').textContent = 'COPY', 1500);
-      }).catch(() => fallbackCopy(link));
-    } else fallbackCopy(link);
-  });
+  $('btn-host-back').addEventListener('click', leaveMatch);
+  $('btn-join-back').addEventListener('click', leaveMatch);
+  $('btn-end-home').addEventListener('click', leaveMatch);
 
   $('btn-share').addEventListener('click', () => {
-    const link = $('host-link').textContent;
+    const url = $('btn-share').dataset.url || '';
+    const done = () => {
+      $('btn-share').textContent = '✅ LINK COPIED — PASTE IT TO YOUR RIVAL';
+      setTimeout(() => { $('btn-share').textContent = '📤 SEND INVITE LINK'; }, 2500);
+    };
     if (navigator.share) {
-      navigator.share({ title: '9 LIVES — ZOMBIE DUEL', text: 'Challenge me! Code: ' + roomCode, url: link }).catch(() => {});
+      navigator.share({ title: '9 LIVES — ZOMBIE DUEL', text: `Duel me in 9 LIVES! Code ${roomCode}`, url }).catch(() => {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => { fallbackCopy(url); done(); });
+    } else {
+      fallbackCopy(url); done();
     }
   });
 
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); $('btn-copy').textContent = 'COPIED!'; } catch (_) {}
+    try { document.execCommand('copy'); } catch (_) {}
     document.body.removeChild(ta);
-    setTimeout(() => $('btn-copy').textContent = 'COPY', 1500);
   }
 
   $('join-input').addEventListener('input', e => {
     const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     e.target.value = val;
-    if (val.length === 4 && !$('btn-join-go').disabled) {
-      unlockAudio();
-      startGuest(val);
-    }
+    if (val.length === 4) { unlockAudio(); startGuest(val); }
   });
   $('join-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { unlockAudio(); startGuest($('join-input').value); }
   });
   $('btn-join-go').addEventListener('click', () => { unlockAudio(); startGuest($('join-input').value); });
 
-  $('btn-start').addEventListener('click', () => {
+  function requestStart(statusId) {
     unlockAudio();
-    if (role === 'host') hostStartCountdown();
-    else sendMsg({ t: 'start' });
-  });
-
-  $('btn-again').addEventListener('click', () => {
-    unlockAudio();
-    if (role === 'host') hostStartCountdown();
-    else sendMsg({ t: 'again' });
-  });
-
-  $('btn-retry-now').addEventListener('click', () => {
-    unlockAudio();
-    if (role === 'guest') connectToHost();
-    else if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
-  });
+    if (role === 'host') {
+      hostGo();
+    } else {
+      sendSure({ t: 'start' }, 4, 500);
+      $(statusId).dataset.asked = '1';
+      setStatus(statusId, 'Starting...', 'ok');
+      setTimeout(() => { delete $(statusId).dataset.asked; }, 3000);
+    }
+  }
+  $('btn-start').addEventListener('click', () => requestStart('ready-status'));
+  $('btn-again').addEventListener('click', () => requestStart('end-status'));
 
   $('game-screen').addEventListener('pointerdown', e => {
-    if (e.target.id === 'mute-btn') return;
     e.preventDefault();
     unlockAudio();
-    if (gameState.phase !== 'playing') return;
-    if (role === 'host') {
-      if (!gameState.paused) hostHandleTap(0);
-    } else {
-      const now = performance.now();
-      if (now - gameState.lastTapTime[1] >= 130) {
-        gameState.lastTapTime[1] = now;
-        sendMsg({ t: 'tap' });
-      }
-    }
+    if (gameState.phase === 'playing') handleTap();
   }, { passive: false });
 
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
   const urlRoom = new URLSearchParams(location.search).get('room');
   if (urlRoom && urlRoom.trim().length >= 4) {
-    showScreen('join');
     startGuest(urlRoom.trim());
   }
 })();
