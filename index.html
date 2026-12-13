@@ -1,12 +1,473 @@
-<!-- seed: VBL-48ACDE-->
+<!-- seed: VBL-48ACDE -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>building</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>9 Lives: Zombie Duet — Pawpaw & Ness</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#070914;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:manipulation}
+  #shell{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;background:#0b1026}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hud{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;
+    justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+  .pill{background:rgba(10,12,30,.78);border:2px solid rgba(255,217,102,.85);color:#fff7df;border-radius:16px;
+    padding:5px 10px;text-align:center;min-width:82px;backdrop-filter:blur(3px)}
+  .pill small{display:block;font-size:9px;font-weight:900;letter-spacing:.14em;opacity:.75}
+  .pill b{font-size:21px;line-height:1.05}
+  #mute{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,217,102,.85);
+    background:rgba(10,12,30,.78);color:#fff;font-size:19px;cursor:pointer}
+  #barWrap{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:14px;right:14px;height:8px;
+    background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;z-index:5;pointer-events:none}
+  #bar{height:100%;width:100%;background:linear-gradient(90deg,#ffd966,#ff7b54);border-radius:99px}
+  .tapLabel{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));z-index:5;pointer-events:none;
+    width:46%;text-align:center;color:#fff;font-weight:1000;letter-spacing:.06em;font-size:clamp(15px,4.4vw,20px);
+    text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.8);padding:8px 2px;border-radius:14px}
+  #tapL{left:2%;background:rgba(64,35,120,.55);border:2px solid rgba(190,160,255,.8)}
+  #tapR{right:2%;background:rgba(120,45,20,.55);border:2px solid rgba(255,190,120,.85)}
+  .overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:22px;color:#fff;background:radial-gradient(ellipse at 50% 28%,rgba(70,50,140,.55),rgba(4,5,18,.88) 68%)}
+  .hidden{display:none!important}
+  h1{margin:0;font-size:clamp(38px,11vw,58px);line-height:.95;letter-spacing:.01em;color:#ffd966;
+    text-shadow:0 4px 0 #5b2a86,0 0 28px rgba(255,180,0,.45)}
+  h2{margin:6px 0 14px;font-size:clamp(19px,5.6vw,27px);color:#ffb3d9;letter-spacing:.08em}
+  .how{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:400px;margin:8px 0}
+  .card{border-radius:18px;padding:13px 8px;font-weight:900;line-height:1.25;font-size:clamp(16px,4.8vw,21px)}
+  .card span{display:block;font-size:34px;margin-bottom:4px}
+  .leftCard{background:rgba(88,55,180,.75);border:2px solid #c4a8ff}
+  .rightCard{background:rgba(180,75,30,.75);border:2px solid #ffc48f}
+  .goal{font-size:clamp(17px,5vw,22px);font-weight:900;margin:10px 0 4px;color:#eaffea}
+  .sub{opacity:.92;font-weight:700;margin:2px 0 16px;line-height:1.35}
+  button.big{background:linear-gradient(180deg,#ffe27a,#ffb52e);color:#341b00;border:0;border-radius:99px;
+    padding:16px 34px;font-size:clamp(20px,6vw,27px);font-weight:1000;letter-spacing:.04em;cursor:pointer;
+    box-shadow:0 6px 0 #9a5a00,0 12px 28px rgba(0,0,0,.5)}
+  button.big:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5a00}
+  #banner{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-size:clamp(42px,13vw,68px);font-weight:1000;color:#ffd966;text-shadow:0 4px 0 #5b2a86,0 0 34px #000;text-align:center}
+  #scare{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-size:min(62vw,300px);filter:drop-shadow(0 0 34px rgba(120,255,120,.75))}
+</style>
 </head>
 <body>
-  <h1>building</h1>
+<div id="shell">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="pill"><small>9 LIVES</small><b id="lives">🐾 9</b></div>
+    <div class="pill"><small id="roundLabel">ROUND 1 / 3</small><b id="time">20</b></div>
+    <div class="pill"><small>SCORE</small><b id="score">0</b></div>
+    <button id="mute" aria-label="Mute">🔊</button>
+  </div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div class="tapLabel" id="tapL">👈 TAP LEFT<br>PAWPAW</div>
+  <div class="tapLabel" id="tapR">TAP RIGHT 👉<br>NESS</div>
+  <div id="banner" class="hidden"></div>
+  <div id="scare" class="hidden">🧟</div>
+
+  <div class="overlay" id="startScreen">
+    <h1>9 LIVES</h1>
+    <h2>ZOMBIE DUET 🧟🎵</h2>
+    <div class="how">
+      <div class="card leftCard"><span>🐈‍⬛</span>PLAYER 1<br>TAP LEFT<br>for PAWPAW</div>
+      <div class="card rightCard"><span>🐱</span>PLAYER 2<br>TAP RIGHT<br>for NESS</div>
+    </div>
+    <div class="goal">Sing together. Stop the zombies.<br>Protect your 9 lives together!</div>
+    <p class="sub">2 players, 1 phone &bull; 3 rounds &bull; 60 seconds<br>Survive until dawn. Watch out for jump scares!</p>
+    <button class="big" id="startBtn">▶ START TOGETHER</button>
+  </div>
+
+  <div class="overlay hidden" id="endScreen">
+    <h1 id="endTitle">DAWN SURVIVED!</h1>
+    <h2 id="endSub">Pawpaw &amp; Ness did it together!</h2>
+    <div class="goal" id="endScore">Score: 0</div>
+    <p class="sub" id="endStats"></p>
+    <button class="big" id="againBtn">↻ PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  // ---------- Audio (all synthesized, no files) ----------
+  let audio = null, muted = false;
+  function ensureAudio() {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+    if (audio && audio.state === 'suspended') audio.resume();
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    if (!audio || muted) return;
+    const t = audio.currentTime + (delay || 0);
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(vol || .12, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  const pawNotes  = [523,587,659,784,659,880,784,659];       // Pawpaw: opera diva
+  const nessNotes = [659,784,880,1047,880,1175,1047,880];    // Ness: music box, higher
+  let pawStep = 0, nessStep = 0;
+  function sing(side) {
+    if (side === 'L') { const f = pawNotes[pawStep++ % 8];
+      tone(f, .34, 'triangle', .16); tone(f*2, .2, 'sine', .05); tone(f*1.02, .3, 'sawtooth', .018, f*.94);
+    } else { const f = nessNotes[nessStep++ % 8];
+      tone(f, .3, 'sine', .15); tone(f*3, .16, 'sine', .035);
+    }
+  }
+  function zombieDie(golden) { tone(golden?880:220, .28, 'sawtooth', .05, golden?1760:70); if(golden) tone(1320,.35,'sine',.1,null,.07); }
+  function jumpScareSound() { tone(110,.5,'sawtooth',.22,55); tone(117,.5,'square',.14,58); tone(1400,.22,'sawtooth',.06,300); }
+  function roundSound() { [523,659,784].forEach((f,i)=>tone(f,.22,'triangle',.12,null,i*.1)); }
+
+  $('mute').addEventListener('click', e => {
+    e.stopPropagation(); muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊';
+  });
+
+  // ---------- Game state ----------
+  const ROUND_TIME = 20, ROUNDS = 3;
+  let state = 'menu';            // menu | playing | banner | over
+  let lives, score, kills, round, timeLeft, spawnTimer, shake, flash, bannerTimer, scareTimer, elapsed;
+  let zombies = [], notes = [], particles = [], popups = [], stars = [];
+  let catBounce = { L: 0, R: 0 };
+  for (let i = 0; i < 90; i++) stars.push({ x: Math.random(), y: Math.random() * .55, r: Math.random() * 1.6 + .4, tw: Math.random() * 6.28 });
+
+  function reset() {
+    lives = 9; score = 0; kills = 0; round = 1; timeLeft = ROUND_TIME;
+    spawnTimer = .4; shake = 0; flash = 0; scareTimer = 0; elapsed = 0;
+    zombies = []; notes = []; particles = []; popups = [];
+    updateHud();
+  }
+  function updateHud() {
+    $('lives').textContent = '🐾 ' + Math.max(0, lives);
+    $('score').textContent = score;
+    $('roundLabel').textContent = 'ROUND ' + round + ' / ' + ROUNDS;
+    $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+    $('bar').style.width = Math.max(0, timeLeft / ROUND_TIME * 100) + '%';
+  }
+  function showBanner(text, secs) {
+    const b = $('banner'); b.textContent = text; b.classList.remove('hidden');
+    bannerTimer = secs || 1.2;
+  }
+
+  function startGame() {
+    ensureAudio(); reset();
+    $('startScreen').classList.add('hidden');
+    $('endScreen').classList.add('hidden');
+    state = 'playing';
+    showBanner('ROUND 1\nTHEY ARE COMING…', 1.3); roundSound();
+  }
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+
+  function endGame(won) {
+    state = 'over';
+    $('endTitle').textContent = won ? '🌅 DAWN SURVIVED!' : '🧟 THE ZOMBIES GOT IN!';
+    $('endSub').textContent = won ? 'Pawpaw & Ness did it together!' : 'So close! Sing together and try again!';
+    $('endScore').textContent = 'Score: ' + score;
+    $('endStats').textContent = kills + ' zombies stopped • ' + Math.max(0,lives) + ' lives left • Round ' + round + ' of 3';
+    $('endScreen').classList.remove('hidden');
+    if (won) [523,659,784,1047].forEach((f,i)=>tone(f,.4,'triangle',.13,null,i*.13));
+  }
+
+  // ---------- Spawning ----------
+  function spawnZombie() {
+    const side = Math.random() < .5 ? 'L' : 'R';
+    const roll = Math.random();
+    let type = 'normal';
+    if (roll < .06) type = 'golden';
+    else if (round >= 2 && roll < .24) type = 'tank';
+    else if (roll < .42) type = 'runner';
+    const laneX = side === 'L' ? W * (.16 + Math.random() * .22) : W * (.62 + Math.random() * .22);
+    const base = H * (0.055 + round * 0.016);              // px/sec, scales with screen
+    const speed = base * (type === 'runner' ? 1.75 : type === 'tank' ? .62 : type === 'golden' ? 1.45 : 1)
+                * (0.9 + Math.random() * .25);
+    zombies.push({
+      side, type, x: laneX, y: -50, speed,
+      hp: type === 'tank' ? 2 : 1,
+      size: type === 'tank' ? 62 : type === 'runner' ? 40 : 50,
+      wob: Math.random() * 6.28, hitFlash: 0
+    });
+  }
+
+  // ---------- Player action ----------
+  function catPos(side) { return { x: side === 'L' ? W * .27 : W * .73, y: H * .845 }; }
+
+  function tap(side) {
+    if (state !== 'playing') return;
+    ensureAudio(); sing(side); catBounce[side] = 1;
+    const c = catPos(side);
+    // nearest (lowest) zombie on this side
+    let target = null;
+    for (const z of zombies) if (z.side === side && (!target || z.y > target.y)) target = z;
+    notes.push({ x: c.x, y: c.y - 46, tx: target ? target.x : c.x, ty: target ? target.y : H * .3,
+                 side, target, t: 0, glyph: Math.random() < .5 ? '♪' : '♫' });
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    const r = canvas.getBoundingClientRect();
+    tap((e.clientX - r.left) < r.width / 2 ? 'L' : 'R');
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') tap('L');
+    if (e.key === 'ArrowRight' || e.key === 'l') tap('R');
+  });
+
+  function burst(x, y, color, n) {
+    for (let i = 0; i < (n || 16); i++) {
+      const a = Math.random() * 6.28, s = 40 + Math.random() * 150;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: .55, color });
+    }
+  }
+  function popup(x, y, text, color) { popups.push({ x, y, text, color: color || '#ffd966', life: .9 }); }
+
+  function hitZombie(z) {
+    z.hp--; z.hitFlash = .18;
+    if (z.hp > 0) { popup(z.x, z.y - 34, 'ONE MORE!', '#ffb3d9'); tone(330,.15,'square',.06,220); return; }
+    zombies.splice(zombies.indexOf(z), 1); kills++;
+    const pts = z.type === 'golden' ? 50 : z.type === 'tank' ? 25 : z.type === 'runner' ? 15 : 10;
+    score += pts; zombieDie(z.type === 'golden');
+    burst(z.x, z.y, z.type === 'golden' ? '#ffd966' : '#9fe870', z.type === 'tank' ? 26 : 16);
+    popup(z.x, z.y - 30, '+' + pts, z.type === 'golden' ? '#ffd966' : '#d8ffd0');
+    if (z.type === 'golden' && lives < 9) { lives++; popup(W/2, H*.32, '🐾 +1 LIFE!', '#ffd966'); }
+    updateHud();
+  }
+
+  function loseLife(z) {
+    lives--; shake = 14; flash = .35; scareTimer = .55;
+    $('scare').classList.remove('hidden');
+    jumpScareSound();
+    popup(W/2, H*.36, lives > 0 ? '💔 ' + lives + ' LIVES LEFT!' : '💔 NO LIVES LEFT!', '#ff8f8f');
+    burst(z.x, H * .8, '#ff6b6b', 22);
+    updateHud();
+    if (lives <= 0) endGame(false);
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) $('banner').classList.add('hidden'); }
+    if (scareTimer > 0) { scareTimer -= dt; if (scareTimer <= 0) $('scare').classList.add('hidden'); }
+    shake = Math.max(0, shake - dt * 34); flash = Math.max(0, flash - dt);
+    catBounce.L = Math.max(0, catBounce.L - dt * 4);
+    catBounce.R = Math.max(0, catBounce.R - dt * 4);
+
+    // particles & popups always animate
+    for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt; }
+    particles = particles.filter(p => p.life > 0);
+    for (const p of popups) { p.y -= 42 * dt; p.life -= dt; }
+    popups = popups.filter(p => p.life > 0);
+
+    if (state !== 'playing') return;
+    elapsed += dt; timeLeft -= dt;
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnZombie();
+      const baseGap = [1.15, .88, .64][round - 1];
+      spawnTimer = baseGap * (0.75 + Math.random() * .5);
+    }
+
+    const dangerY = H * .80;
+    for (const z of [...zombies]) {
+      z.y += z.speed * dt; z.wob += dt * 5; z.hitFlash = Math.max(0, z.hitFlash - dt);
+      if (z.y >= dangerY) { zombies.splice(zombies.indexOf(z), 1); loseLife(z); if (state !== 'playing') return; }
+    }
+
+    for (const n of [...notes]) {
+      n.t += dt * 3.4;
+      if (n.target && zombies.includes(n.target)) { n.tx = n.target.x; n.ty = n.target.y; }
+      if (n.t >= 1) {
+        notes.splice(notes.indexOf(n), 1);
+        if (n.target && zombies.includes(n.target)) hitZombie(n.target);
+      }
+    }
+
+    if (timeLeft <= 0) {
+      if (round >= ROUNDS) { endGame(true); return; }
+      round++; timeLeft = ROUND_TIME; zombies = []; notes = [];
+      showBanner(round === 2 ? 'ROUND 2\nFASTER!' : 'ROUND 3\nSURVIVE DAWN!', 1.3);
+      roundSound();
+    }
+    updateHud();
+  }
+
+  // ---------- Drawing ----------
+  function drawCat(x, y, s, body, patch, bounce, label) {
+    const b = Math.sin(bounce * Math.PI) * 12;
+    ctx.save(); ctx.translate(x, y - b);
+    // tail
+    ctx.strokeStyle = body; ctx.lineWidth = 9 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(26*s, 18*s);
+    ctx.quadraticCurveTo(52*s, 6*s, 46*s, -24*s + Math.sin(elapsed*4+x)*5*s); ctx.stroke();
+    // body
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 14*s, 30*s, 26*s, 0, 0, 6.29); ctx.fill();
+    if (patch) { ctx.fillStyle = patch; ctx.beginPath(); ctx.ellipse(13*s, 18*s, 15*s, 17*s, .4, 0, 6.29); ctx.fill(); }
+    // head
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(0, -20*s, 24*s, 0, 6.29); ctx.fill();
+    if (patch) { ctx.fillStyle = patch; ctx.beginPath(); ctx.arc(11*s, -27*s, 12*s, 0, 6.29); ctx.fill(); }
+    // ears
+    ctx.fillStyle = body;
+    [[-17,-36],[17,-36]].forEach(([ex,ey]) => {
+      ctx.beginPath(); ctx.moveTo((ex-9)*s,(ey+10)*s); ctx.lineTo(ex*s,(ey-13)*s); ctx.lineTo((ex+10)*s,(ey+10)*s);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffb3c8';
+      ctx.beginPath(); ctx.moveTo((ex-4)*s,(ey+6)*s); ctx.lineTo(ex*s,(ey-6)*s); ctx.lineTo((ex+5)*s,(ey+6)*s);
+      ctx.closePath(); ctx.fill(); ctx.fillStyle = body;
+    });
+    // eyes (happy singing arcs when bouncing, else dots)
+    ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 3*s;
+    if (bounce > .25) {
+      [-9,9].forEach(ex => { ctx.beginPath(); ctx.arc(ex*s,-22*s,5*s,3.4,6.0); ctx.stroke(); });
+      ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.ellipse(0,-10*s,6*s,8*s,0,0,6.29); ctx.fill(); // open singing mouth
+    } else {
+      [-9,9].forEach(ex => { ctx.beginPath(); ctx.arc(ex*s,-22*s,3.4*s,0,6.29); ctx.fill(); });
+      ctx.strokeStyle = '#ffb3c8'; ctx.beginPath(); ctx.arc(0,-13*s,5*s,.3,2.8); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '900 ' + Math.max(13, W*.038) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    ctx.fillText(label, x, y + 52*s); ctx.shadowBlur = 0;
+  }
+
+  function drawZombie(z) {
+    const s = z.size / 50, wob = Math.sin(z.wob) * 4;
+    ctx.save(); ctx.translate(z.x + wob, z.y); ctx.rotate(Math.sin(z.wob) * .06);
+    const skin = z.hitFlash > 0 ? '#ffffff' : z.type === 'golden' ? '#ffd966' : '#7fae5a';
+    const shirt = z.type === 'golden' ? '#b8860b' : z.type === 'tank' ? '#5b2a86' : '#374151';
+    // arms reaching down toward the cats
+    ctx.strokeStyle = skin; ctx.lineWidth = 10*s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-16*s, 8*s); ctx.lineTo(-30*s, 34*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16*s, 8*s);  ctx.lineTo(30*s, 34*s);  ctx.stroke();
+    // body
+    ctx.fillStyle = shirt; ctx.beginPath(); ctx.ellipse(0, 16*s, 24*s, 26*s, 0, 0, 6.29); ctx.fill();
+    // head
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -18*s, 21*s, 0, 6.29); ctx.fill();
+    // glowing eyes
+    ctx.fillStyle = '#ff3b30'; ctx.shadowColor = '#ff3b30'; ctx.shadowBlur = 12;
+    [-8,8].forEach(ex => { ctx.beginPath(); ctx.arc(ex*s, -21*s, 3.6*s, 0, 6.29); ctx.fill(); });
+    ctx.shadowBlur = 0;
+    // mouth
+    ctx.strokeStyle = '#1d2b12'; ctx.lineWidth = 3*s;
+    ctx.beginPath(); ctx.arc(0, -8*s, 7*s, .2, 2.9); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    [-5,0,5].forEach(tx => ctx.fillRect((tx-1.6)*s, -8*s, 3.2*s, 5*s));
+    if (z.type === 'tank' && z.hp === 2) {
+      ctx.font = (17*s) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🛡️', 0, -46*s);
+    }
+    if (z.type === 'golden') {
+      ctx.font = (19*s) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⭐', 0, -46*s);
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random()-.5)*shake, (Math.random()-.5)*shake);
+
+    // sky: night -> dawn across the 3 rounds
+    const dawn = state === 'over' ? 1 : Math.min(1, ((round - 1) * ROUND_TIME + (ROUND_TIME - Math.max(0,timeLeft))) / (ROUND_TIME * ROUNDS));
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, dawn > .8 ? '#3a4a8c' : '#0b1026');
+    sky.addColorStop(.62, dawn > .8 ? '#c96f4a' : '#1b2450');
+    sky.addColorStop(1, dawn > .8 ? '#ffb36b' : '#2a1e4f');
+    ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    // stars fade as dawn comes
+    ctx.fillStyle = '#fff';
+    for (const st of stars) {
+      ctx.globalAlpha = (1 - dawn) * (.45 + .55 * Math.abs(Math.sin(elapsed * 1.4 + st.tw)));
+      ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // moon -> sun
+    const mx = W * .82, my = H * (.13 + dawn * .05);
+    ctx.fillStyle = dawn > .8 ? '#ffd966' : '#f4f1d6';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 34;
+    ctx.beginPath(); ctx.arc(mx, my, 27, 0, 6.29); ctx.fill(); ctx.shadowBlur = 0;
+    if (dawn <= .8) { ctx.fillStyle = '#141b40'; ctx.beginPath(); ctx.arc(mx + 12, my - 7, 23, 0, 6.29); ctx.fill(); }
+
+    // Manila skyline silhouette
+    ctx.fillStyle = 'rgba(8,10,28,.92)';
+    const base = H * .80;
+    const buildings = [.02,.10,.16,.24,.33,.42,.50,.58,.67,.76,.85,.93];
+    buildings.forEach((bx, i) => {
+      const bw = W * .085, bh = H * (.10 + ((i * 37) % 10) / 10 * .13);
+      ctx.fillRect(bx * W, base - bh, bw, bh);
+      ctx.fillStyle = 'rgba(255,217,102,.85)';
+      for (let wy = 0; wy < 4; wy++) for (let wx = 0; wx < 2; wx++)
+        if ((i + wy + wx) % 3) ctx.fillRect(bx * W + 6 + wx * bw * .45, base - bh + 8 + wy * bh * .22, 5, 7);
+      ctx.fillStyle = 'rgba(8,10,28,.92)';
+    });
+    // street
+    ctx.fillStyle = '#11142e'; ctx.fillRect(-20, base, W + 40, H - base + 20);
+    ctx.strokeStyle = 'rgba(255,90,90,.75)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(W, base); ctx.stroke(); ctx.setLineDash([]);
+    // center divider between the two players
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.setLineDash([6, 12]);
+    ctx.beginPath(); ctx.moveTo(W/2, H*.12); ctx.lineTo(W/2, base); ctx.stroke(); ctx.setLineDash([]);
+
+    // zombies
+    for (const z of zombies) drawZombie(z);
+
+    // musical notes flying
+    ctx.textAlign = 'center';
+    for (const n of notes) {
+      const x = n.x + (n.tx - n.x) * n.t, y = n.y + (n.ty - n.y) * n.t - Math.sin(n.t * Math.PI) * 26;
+      ctx.font = '900 34px sans-serif';
+      ctx.fillStyle = n.side === 'L' ? '#c4a8ff' : '#ffc48f';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+      ctx.fillText(n.glyph, x, y); ctx.shadowBlur = 0;
+    }
+
+    // cats
+    const cs = Math.min(1.15, W / 380);
+    const lp = catPos('L'), rp = catPos('R');
+    drawCat(lp.x, lp.y, cs, '#23202b', null, catBounce.L, 'PAWPAW');
+    drawCat(rp.x, rp.y, cs, '#f2e3c9', '#e08a3c', catBounce.R, 'NESS');
+
+    // particles & popups
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life * 1.8); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'center';
+    for (const p of popups) {
+      ctx.globalAlpha = Math.min(1, p.life * 1.6);
+      ctx.font = '1000 ' + Math.max(17, W * .05) + 'px sans-serif';
+      ctx.fillStyle = p.color; ctx.shadowColor = '#000'; ctx.shadowBlur = 7;
+      ctx.fillText(p.text, p.x, p.y); ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+
+    if (flash > 0) { ctx.fillStyle = 'rgba(255,40,40,' + (flash * .55) + ')'; ctx.fillRect(-20, -20, W + 40, H + 40); }
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (state === 'menu' || state === 'over') elapsed += dt; // idle animation behind overlays
+    update(dt); draw();
+    requestAnimationFrame(loop);
+  }
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
